@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>임직원 할인 주문 · 천원단지</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{--font:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--navy:#162E54;--blue:#2E5C9A;--sky:#6BA3D6;--sky100:#E7F0F8;--sand:#C9A24B;--bg:#F5F7FA;--hair:#E2E8F0;--ink:#0B1626;--slate:#475569;--steel:#64748B;--green:#1E7D4F;--red:#D45656}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 120px}
+.top{display:flex;align-items:baseline;gap:8px;padding:6px 2px 12px}.top b{color:var(--navy);font-size:19px;font-weight:800}.top span{color:var(--steel);font-size:13px;font-weight:600}
+.card{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(22,46,84,.05)}
+h1{margin:0 0 4px;font-size:20px;color:var(--navy);letter-spacing:-.3px}.sub{color:var(--steel);font-size:13px;margin-bottom:6px}
+h2{margin:0 0 8px;font-size:15px;color:var(--navy)}
+.step{display:flex;align-items:center;gap:8px;margin:18px 0 8px}.step i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:12px;font-weight:800}.step span{font-size:14px;font-weight:800;color:var(--navy)}.step em{color:var(--red);font-style:normal}
+.f input[type=text],.f select{width:100%;border:1px solid var(--hair);border-radius:10px;padding:12px 13px;background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23475569' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.f input:focus,.f select:focus{outline:2px solid var(--sky);outline-offset:0;border-color:var(--sky)}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--hair);border-radius:10px;background:#fff;font-weight:600;color:var(--slate);cursor:pointer;text-align:center;padding:6px 4px;font-size:14.5px;user-select:none}
+.seg input:checked+label{background:var(--navy);border-color:var(--navy);color:#fff}
+.hint{font-size:12.5px;color:var(--steel);margin-top:8px}
+/* 메뉴 */
+.cat{font-size:12.5px;font-weight:800;color:var(--steel);margin:12px 0 6px;letter-spacing:.3px}
+.menu{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair)}.menu:last-child{border-bottom:0}
+.menu .n{flex:1;min-width:0}.menu .n b{display:block;font-size:15.5px;color:var(--ink)}.menu .n small{color:var(--steel);font-size:13px}
+.menu.out .n b{color:var(--steel);text-decoration:line-through}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:40px;height:40px;border:1px solid var(--hair);border-radius:10px;background:#fff;font-size:20px;font-weight:700;color:var(--navy);cursor:pointer}
+.qty button:disabled{opacity:.35}.qty span{min-width:26px;text-align:center;font-weight:800;font-size:17px;color:var(--navy)}
+.qty.on button.plus{background:var(--navy);color:#fff;border-color:var(--navy)}
+.empty{color:var(--steel);font-size:14px;text-align:center;padding:16px 0}
+/* 동의 */
+.consent{background:var(--sky100);border-radius:12px;padding:12px 13px;font-size:13px;color:var(--ink)}.consent p{margin:0 0 6px}.consent ul{margin:4px 0 6px;padding-left:18px}.consent li{margin:2px 0}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:700;color:var(--navy);cursor:pointer}label.chk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--navy)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px;font-weight:600}
+.hp{position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden}
+/* 하단 합계 바 */
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--hair);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(22,46,84,.08)}
+.bar .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .sum{flex:1}.bar .sum small{display:block;color:var(--steel);font-size:12px}.bar .sum b{font-size:20px;color:var(--navy)}.bar .sum .sp{font-size:12.5px;color:var(--green);font-weight:700}
+.btn{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:800;background:var(--navy);color:#fff;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{width:100%;background:#fff;color:var(--navy);border:1px solid var(--hair);font-weight:700;margin-top:10px}
+/* 완료 */
+.done{text-align:center}.done .ok{width:64px;height:64px;border-radius:50%;background:#E6F4EC;color:var(--green);display:flex;align-items:center;justify-content:center;margin:4px auto 10px;font-size:34px;font-weight:900}
+.done .show{margin:14px 0 6px;background:#FFF8E6;border:1px dashed var(--sand);border-radius:12px;padding:12px;font-weight:800;color:#7A5200;font-size:15.5px}
+.rcpt{background:var(--navy);color:#fff;border-radius:14px;padding:16px 14px;margin:12px 0}.rcpt small{display:block;opacity:.8;font-size:12px;font-weight:600}.rcpt b{display:block;font-size:30px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums}.rcpt .t{font-size:14px;opacity:.9;margin-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}.tbl th{text-align:center;vertical-align:middle;color:var(--steel);font-weight:600;padding:7px 6px;border-bottom:1px solid var(--hair);background:#F8FAFC}.tbl td{text-align:center;vertical-align:middle;padding:7px 6px;border-bottom:1px solid var(--hair);font-weight:600;color:var(--navy)}.tbl td.l{text-align:left}.tbl tr.tot td{font-weight:900;background:#F8FAFC}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pay div{border:1px solid var(--hair);border-radius:12px;padding:10px}.pay small{display:block;color:var(--steel);font-size:12px}.pay b{font-size:20px;color:var(--navy)}.pay .me b{color:var(--green)}
+.foot{text-align:center;color:var(--steel);font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b id="storeName">매점</b><span>천원단지 임직원 할인 주문</span></div>
+
+  <div id="loading" class="card"><div class="empty">메뉴를 불러오는 중…</div></div>
+  <div id="fatal" class="card" hidden><h1>이용할 수 없습니다</h1><div class="err" id="fatalMsg"></div><div class="hint">매점 직원에게 문의해 주세요.</div></div>
+
+  <form id="frm" class="card" autocomplete="off" novalidate hidden>
+    <h1>임직원 할인 주문</h1>
+    <div class="sub">명함을 직원에게 보여주신 뒤 아래를 입력하고, 완료 화면을 제시해 주세요.</div>
+
+    <div class="step"><i>1</i><span>소속기관 <em>*</em></span></div>
+    <div class="f"><select id="orgSel"><option value="">선택하세요</option><option>HJ천주천보수련원</option><option>효정글로벌통일재단</option><option value="__etc">기타(직접 입력)</option></select>
+      <input type="text" id="orgEtc" placeholder="소속기관명 입력" maxlength="60" style="margin-top:8px" hidden></div>
+
+    <div class="step"><i>2</i><span>명함상 성명 <em>*</em></span></div>
+    <div class="f"><input type="text" id="name" placeholder="예) 홍길동" maxlength="30" enterkeyhint="done"></div>
+
+    <div class="step"><i>3</i><span>명함상 이름과의 관계 <em>*</em></span></div>
+    <div class="seg" id="rel">
+      <input type="radio" name="rel" id="rel1" value="본인"><label for="rel1">본인</label>
+      <input type="radio" name="rel" id="rel2" value="가족"><label for="rel2">가족</label>
+      <input type="radio" name="rel" id="rel3" value="지인"><label for="rel3">지인</label>
+      <input type="radio" name="rel" id="rel4" value="기타"><label for="rel4">기타</label>
+    </div>
+    <div class="hint">가족·지인이 이용하는 경우에도 명함상 임직원의 소속기관·성명을 적어 주세요.</div>
+
+    <div class="step"><i>4</i><span>메뉴 선택 <em>*</em></span></div>
+    <div id="menuList"></div>
+
+    <div class="step"><i>5</i><span>개인정보 동의 <em>*</em></span></div>
+    <div class="consent">
+      <p><b>개인정보 수집·이용 및 제3자 제공 동의</b></p>
+      <ul>
+        <li>수집 항목: 명함상 소속기관·성명, 관계, 주문 내역·금액</li>
+        <li>수집 목적: 임직원 할인 적용, 이용내역 관리 및 소속기관 외상 청구·정산</li>
+        <li>보유 기간: 청구·정산 완료 후 회계처리 기준 기간까지 보관 후 파기</li>
+        <li>제3자 제공: 외상 청구·정산을 위해 이용내역을 소속기관에 제공</li>
+      </ul>
+      <p style="color:var(--slate);font-size:12.5px;margin:0">동의를 거부할 수 있으나, 거부 시 임직원 할인 적용이 어렵습니다.</p>
+    </div>
+    <label class="chk"><input type="checkbox" id="consent"><span>위 내용을 확인하였으며 동의합니다 <em style="color:var(--red);font-style:normal">(필수)</em></span></label>
+    <div class="hp" aria-hidden="true"><label>website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div id="done" class="card done" hidden>
+    <div class="ok">✓</div>
+    <h1>주문이 접수되었습니다</h1>
+    <div class="show">이 화면을 매점 직원에게 보여주세요</div>
+    <div class="rcpt"><small>접수번호</small><b id="rNo">—</b><div class="t" id="rTime">—</div></div>
+    <table class="tbl"><tr><th>매점</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr></table>
+    <table class="tbl" style="margin-top:12px"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="rItems"></tbody></table>
+    <div class="pay"><div class="me"><small>본인부담 (매점에서 결제)</small><b id="rSelf"></b></div><div><small>외상(소속기관 청구)</small><b id="rCredit"></b></div></div>
+    <button class="btn ghost" type="button" id="btnAgain">다른 주문 추가 등록</button>
+    <div class="foot">천원단지 임직원 복지 증진 및 시설 이용 활성화 사업</div>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="sum"><small id="sumCnt">선택 0개</small><b id="sumAmt">0원</b><div class="sp" id="sumSelf"></div></div>
+  <button class="btn" id="btnPay" type="button" disabled>결제</button>
+</div></div>
+
+<script>
+(function(){
+  // ★ 배포 시 새 Supabase 프로젝트 주소로 교체
+  var API='https://brtahiuisvfmlhelvewx.supabase.co/functions/v1/store-order';
+  var $=function(s){return document.querySelector(s)};
+  var won=function(n){return (n||0).toLocaleString('ko-KR')+'원'};
+  var LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  var dev=LS.get('soDev');if(!dev){dev=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())).slice(0,32);LS.set('soDev',dev);}
+  var code=new URLSearchParams(location.search).get('store')||'';
+  var store=null,menus=[],qty={},rate=0.5;
+  var err=$('#err'),btn=$('#btnPay');
+
+  function api(body){
+    var ctrl=('AbortController' in window)?new AbortController():null;var tm=setTimeout(function(){if(ctrl)ctrl.abort();},20000);
+    return fetch(API,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain'},signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){return r.json().catch(function(){throw new Error('서버 응답 오류 '+r.status)})})
+      .then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error||'오류');return j;})
+      .catch(function(e){clearTimeout(tm);throw (e.name==='AbortError')?new Error('서버 연결 시간 초과 — 통신 상태를 확인해 주세요.'):e;});
+  }
+  function fatal(m){$('#loading').hidden=true;$('#fatal').hidden=false;$('#fatalMsg').textContent=m;}
+  if(!code){fatal('QR 주소에 매점 정보가 없습니다.');return;}
+
+  api({작업:'매점',store:code}).then(function(j){
+    store=j.store;menus=j.menus||[];rate=Number(store.discount_rate||0.5);
+    $('#storeName').textContent=store.name;document.title=store.name+' 임직원 할인 주문';
+    renderMenu();$('#loading').hidden=true;$('#frm').hidden=false;$('#bar').hidden=false;
+  }).catch(function(e){fatal(e.message);});
+
+  function renderMenu(){
+    var box=$('#menuList');box.innerHTML='';
+    if(!menus.length){box.innerHTML='<div class="empty">등록된 메뉴가 없습니다. 직원에게 문의해 주세요.</div>';return;}
+    var cats={},order=[];menus.forEach(function(m){var c=m.category||'';if(!cats[c]){cats[c]=[];order.push(c);}cats[c].push(m);});
+    order.forEach(function(c){
+      if(c){var h=document.createElement('div');h.className='cat';h.textContent=c;box.appendChild(h);}
+      cats[c].forEach(function(m){
+        var d=document.createElement('div');d.className='menu'+(m.sold_out?' out':'');d.dataset.id=m.id;
+        d.innerHTML='<div class="n"><b>'+esc(m.name)+'</b><small>'+(m.sold_out?'품절':won(m.price))+'</small></div>'+
+          (m.sold_out?'':'<div class="qty"><button type="button" class="minus" aria-label="빼기">−</button><span>0</span><button type="button" class="plus" aria-label="더하기">＋</button></div>');
+        box.appendChild(d);
+      });
+    });
+    box.onclick=function(e){
+      var b=e.target.closest('button');if(!b)return;var row=b.closest('.menu');var id=row.dataset.id;
+      var n=qty[id]||0;n=b.classList.contains('plus')?Math.min(99,n+1):Math.max(0,n-1);qty[id]=n;
+      row.querySelector('.qty span').textContent=n;row.querySelector('.qty').classList.toggle('on',n>0);row.querySelector('.minus').disabled=n===0;
+      sum();
+    };
+    box.querySelectorAll('.minus').forEach(function(b){b.disabled=true;});
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function items(){return menus.filter(function(m){return qty[m.id]>0}).map(function(m){return {menu_id:m.id,qty:qty[m.id],name:m.name,price:m.price,amount:m.price*qty[m.id]}})}
+  function sum(){
+    var it=items();var cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0);
+    var credit=Math.round(amt*rate),self=amt-credit;
+    $('#sumCnt').textContent='선택 '+cnt+'개';$('#sumAmt').textContent=won(amt);$('#sumSelf').textContent=amt?('본인부담 '+won(self)+' · 외상 '+won(credit)):'';
+    btn.disabled=cnt===0;
+  }
+  $('#orgSel').onchange=function(){var etc=this.value==='__etc';$('#orgEtc').hidden=!etc;if(etc)$('#orgEtc').focus();};
+  function orgVal(){var v=$('#orgSel').value;return v==='__etc'?$('#orgEtc').value.trim():v;}
+  function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:'';}
+  function validate(){
+    if(orgVal().length<2)return '소속기관을 선택(입력)해 주세요.';
+    if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
+    if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
+    if(!items().length)return '메뉴를 1개 이상 선택해 주세요.';
+    if(!$('#consent').checked)return '개인정보 수집·이용 동의에 체크해 주세요.';
+    return '';
+  }
+  function fmtTs(iso){var d=new Date(iso);var z=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
+  btn.onclick=function(){
+    var m=validate();err.textContent=m;if(m){err.scrollIntoView({block:'center'});return;}
+    var body={작업:'제출',store:code,consent:true,org_name:orgVal(),staff_name:$('#name').value.trim(),relation:val('rel'),items:items().map(function(i){return {menu_id:i.menu_id,qty:i.qty}}),device_id:dev,website:$('#website').value};
+    btn.disabled=true;btn.textContent='전송 중…';
+    api(body).then(function(j){
+      $('#rNo').textContent=j.receipt_no;$('#rTime').textContent=fmtTs(j.submitted_at||new Date().toISOString());
+      $('#rStore').textContent=j.store;$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
+      var tb=$('#rItems');tb.innerHTML='';(j.items||[]).forEach(function(i){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+esc(i.menu_name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td>';tb.appendChild(tr);});
+      var tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td class="l">합계</td><td></td><td>'+won(j.total_amount)+'</td>';tb.appendChild(tr);
+      $('#rSelf').textContent=won(j.self_pay);$('#rCredit').textContent=won(j.credit_amt);
+      $('#frm').hidden=true;$('#bar').hidden=true;$('#done').hidden=false;window.scrollTo(0,0);
+    }).catch(function(e){err.textContent=e.message||'전송 실패';err.scrollIntoView({block:'center'});})
+      .then(function(){btn.disabled=false;btn.textContent='결제';});
+  };
+  $('#btnAgain').onclick=function(){
+    qty={};document.querySelectorAll('.menu .qty span').forEach(function(s){s.textContent='0'});document.querySelectorAll('.menu .qty').forEach(function(q){q.classList.remove('on')});document.querySelectorAll('.menu .minus').forEach(function(b){b.disabled=true});
+    document.querySelectorAll('#rel input').forEach(function(r){r.checked=false});$('#consent').checked=false;err.textContent='';sum();
+    $('#done').hidden=true;$('#frm').hidden=false;$('#bar').hidden=false;window.scrollTo(0,0);
+  };
+})();
+</script>
+</body>
+</html>
