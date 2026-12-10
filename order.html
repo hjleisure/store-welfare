@@ -318,6 +318,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   var dev=LS.get('soDev');if(!dev){dev=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())).slice(0,32);LS.set('soDev',dev);}
   var code=new URLSearchParams(location.search).get('store')||'';
+  var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
   var store=null,menus=[],qty={},rate=0.5,cruise=false,kiosk=false;
   var err=$('#err'),btn=$('#btnPay');
 
@@ -331,9 +332,10 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   function fatal(m){$('#loading').hidden=true;$('#fatal').hidden=false;$('#fatalMsg').textContent=m;}
   if(!code){fatal('QR 주소에 영업장 정보가 없습니다.');return;}
 
-  api({작업:'매점',store:code}).then(function(j){
-    store=j.store;menus=j.menus||[];rate=Number(store.discount_rate||0.5);
-    $('#storeName').textContent=store.name;document.title=store.name+' 임직원 할인 주문';
+  api({작업:'매점',store:code,point:point}).then(function(j){
+    store=j.store;menus=j.menus||[];rate=Number(store.discount_rate||0.5);point=j.point||'';
+    var label=store.name+(point?' '+point:'');
+    $('#storeName').textContent=label;document.title=label+' 임직원 할인 주문';
     cruise=store.kind==='cruise';
     if(cruise){setupCruise();}else if(isKiosk()){setupKiosk();}else{renderMenu();}
     $('#loading').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)syncCartH();
@@ -535,13 +537,13 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   btn.onclick=function(){submit(err,btn);};
   function submit(err,btn){
     var m=validate();err.textContent=m;if(m){err.scrollIntoView({block:'center'});return;}
-    var body={작업:'제출',store:code,consent:true,org_name:orgVal(),staff_name:$('#name').value.trim(),relation:val('rel'),website:$('#website').value};
+    var body={작업:'제출',store:code,point:point,consent:true,org_name:orgVal(),staff_name:$('#name').value.trim(),relation:val('rel'),website:$('#website').value};
     if(cruise){body.use_type=val('use');if(isBoard()){body.voyage=Number(val('voy'));body.pax=paxVal();}}
     else{body.items=items().map(function(i){return {menu_id:i.menu_id,qty:i.qty}});}
     btn.disabled=true;btn.textContent='전송 중…';
     api(body).then(function(j){
       $('#rNo').textContent=j.receipt_no;$('#rTime').textContent=fmtTs(j.submitted_at||new Date().toISOString());
-      $('#rStore').textContent=j.store;$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
+      $('#rStore').textContent=j.store+(j.point?' '+j.point:'');$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
       $('#rCruise').hidden=!j.cruise;$('#rMenuTbl').hidden=!!j.cruise;
       if(j.cruise){$('#rUse').textContent=(j.use_type==='MD'?'굿즈샵':j.use_type);$('#rVoyRow').hidden=!j.voyage;$('#rVoy').textContent=j.voyage?(j.voyage+'항차 · '+j.pax+'명'):'';}
       var tb=$('#rItems');tb.innerHTML='';(j.items||[]).forEach(function(i){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+esc(i.menu_name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td>';tb.appendChild(tr);});
