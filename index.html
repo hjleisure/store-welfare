@@ -387,7 +387,7 @@ async function makePdf(html,name,landscape){const el=$('#pdf');el.style.width=la
 /* ---------- 메뉴 ---------- */
 $('#mStore').onchange=loadMenu;let menus=[];
 function mStoreId(){return isAdmin()?+$('#mStore').value:me.store_id;}
-async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent='가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·굿즈샵·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
+async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent='가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·굿즈샵·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
   const {data,error}=await sb.from('menus').select('*').eq('store_id',sid).order('sort').order('id');if(error){toast(error.message,true);return;}menus=data||[];
   $('#mBody').innerHTML=menus.map(m=>`<tr><td>${m.sort}</td><td>${esc(m.category||'')}</td><td class="l">${esc(m.name)}</td><td class="r">${won(m.price)}</td>
     <td><input type="checkbox" data-m="sold_out" data-id="${m.id}" ${m.sold_out?'checked':''}></td><td><input type="checkbox" data-m="active" data-id="${m.id}" ${m.active?'checked':''} ${isAdmin()?'':'disabled'}></td>
