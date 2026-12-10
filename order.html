@@ -27,7 +27,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lake);outline-offset:2px}
 .wrap{max-width:480px;margin:0 auto;padding:20px 16px 128px}
 
-/* 머리: 매점 이름이 주인공 */
+/* 머리: 영업장 이름이 주인공 */
 .top{display:flex;flex-direction:column;gap:2px;padding:6px 4px 18px;border-bottom:2px solid var(--pine);margin-bottom:18px}
 .top b{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.25;color:var(--pine);letter-spacing:-.5px}
 .top span{color:var(--slate);font-size:14px;font-weight:600}
@@ -137,10 +137,10 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><b id="storeName">매점</b><span>천원단지 임직원 할인 주문</span></div>
+  <div class="top"><b id="storeName">영업장</b><span>천원단지 임직원 할인 주문</span></div>
 
   <div id="loading" class="card"><div class="empty">메뉴를 불러오는 중…</div></div>
-  <div id="fatal" class="card" hidden><h1>이용할 수 없습니다</h1><div class="err" id="fatalMsg"></div><div class="hint">매점 직원에게 문의해 주세요.</div></div>
+  <div id="fatal" class="card" hidden><h1>이용할 수 없습니다</h1><div class="err" id="fatalMsg"></div><div class="hint">영업장 직원에게 문의해 주세요.</div></div>
 
   <form id="frm" class="card" autocomplete="off" novalidate hidden>
     <h1>임직원 할인 주문</h1>
@@ -202,12 +202,12 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   <div id="done" class="card done" hidden>
     <div class="ok">✓</div>
     <h1>주문이 접수되었습니다</h1>
-    <div class="show">이 화면을 매점 직원에게 보여주세요</div>
+    <div class="show">이 화면을 영업장 직원에게 보여주세요</div>
     <div class="rcpt"><div class="stamp" aria-hidden="true">접수</div><small>접수번호</small><b id="rNo">—</b><div class="t" id="rTime">—</div></div>
-    <table class="tbl"><tr><th>매점</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr></table>
+    <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr></table>
     <table class="tbl" id="rCruise" style="margin-top:12px" hidden><tr><th>이용구분</th><td id="rUse" class="l"></td></tr><tr id="rVoyRow"><th>항차·인원</th><td id="rVoy" class="l"></td></tr><tr><th>이용금액</th><td class="l" style="font-weight:600;color:var(--slate)">매표소에서 기록</td></tr></table>
     <table class="tbl" id="rMenuTbl" style="margin-top:12px"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="rItems"></tbody></table>
-    <div class="pay" id="rPay"><div class="me"><small>본인부담 (매점에서 결제)</small><b id="rSelf"></b></div><div><small>외상(소속기관 청구)</small><b id="rCredit"></b></div></div>
+    <div class="pay" id="rPay"><div class="me"><small>본인부담 (영업장에서 결제)</small><b id="rSelf"></b></div><div><small>외상(소속기관 청구)</small><b id="rCredit"></b></div></div>
     <button class="btn ghost" type="button" id="btnAgain">다른 주문 추가 등록</button>
     <div class="foot">천원단지 임직원 복지 증진 및 시설 이용 활성화 사업<br>운영: 에이치제이레저개발(가평크루즈) 사업본부</div>
   </div>
@@ -238,7 +238,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
       .catch(function(e){clearTimeout(tm);throw (e.name==='AbortError')?new Error('서버 연결 시간 초과 — 통신 상태를 확인해 주세요.'):e;});
   }
   function fatal(m){$('#loading').hidden=true;$('#fatal').hidden=false;$('#fatalMsg').textContent=m;}
-  if(!code){fatal('QR 주소에 매점 정보가 없습니다.');return;}
+  if(!code){fatal('QR 주소에 영업장 정보가 없습니다.');return;}
 
   api({작업:'매점',store:code}).then(function(j){
     store=j.store;menus=j.menus||[];rate=Number(store.discount_rate||0.5);
