@@ -30,6 +30,8 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 /* 머리: 영업장 이름이 주인공 */
 .top{display:flex;flex-direction:column;gap:2px;padding:6px 4px 18px;border-bottom:2px solid var(--pine);margin-bottom:18px}
 .top b{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.25;color:var(--pine);letter-spacing:-.5px}
+.top img{display:block;align-self:flex-start;max-width:72%;max-height:64px;width:auto;height:auto;margin:0 0 10px}
+.top.haslogo b{font-size:19px}
 .top span{color:var(--slate);font-size:14px;font-weight:600}
 
 /* 한 장의 주문서 */
@@ -206,7 +208,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><b id="storeName">영업장</b><span>천원단지 임직원 할인 주문</span></div>
+  <div class="top"><img id="storeLogo" alt="" hidden><b id="storeName">영업장</b><span>천원단지 임직원 할인 주문</span></div>
 
   <div id="loading" class="card"><div class="empty">메뉴를 불러오는 중…</div></div>
   <div id="fatal" class="card" hidden><h1>이용할 수 없습니다</h1><div class="err" id="fatalMsg"></div><div class="hint">영업장 직원에게 문의해 주세요.</div></div>
@@ -335,6 +337,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     store=j.store;menus=j.menus||[];rate=Number(store.discount_rate||0.5);point=j.point||'';
     var label=store.name+(point?' '+point:'');
     $('#storeName').textContent=label;document.title=label+' 임직원 할인 주문';
+    var lg=$('#storeLogo');lg.onload=function(){lg.hidden=false;lg.alt=store.name+' 로고';document.querySelector('.top').classList.add('haslogo');};lg.onerror=function(){lg.remove();};
+    if(/^[a-z0-9-]+$/.test(store.code||''))lg.src='logo-'+store.code+'.png';   // 영업장 로고 (없으면 이름만 표시)
     cruise=store.kind==='cruise';
     if(cruise){setupCruise();}else if(isKiosk()){setupKiosk();}else{renderMenu();}
     $('#loading').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)syncCartH();
