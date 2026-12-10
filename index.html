@@ -330,6 +330,7 @@ function renderList(){const act=rows.filter(r=>r.status!=='취소');const s=k=>a
     const act=[];if(canAmount(r))act.push(`<button class="btn sm primary" data-a="amount" data-id="${r.id}">${r.total_amount==null?'금액입력':'금액수정'}</button>`);if(r.status==='접수'||r.status==='금액확정')act.push(`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);
     if(c)act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">복원</button>`);
     if(isAdmin()){if((r.status==='접수'||r.status==='금액확정')&&r.total_amount!=null)act.push(`<button class="btn sm" data-a="done" data-id="${r.id}">청구완료</button>`);if(r.status==='청구완료')act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">접수로</button>`);if(!r.use_type)act.push(`<button class="btn sm" data-a="edit" data-id="${r.id}">수정</button>`);act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);}
+    else if(r.status!=='청구완료'&&me.store_id===r.store_id)act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);
     return `<tr class="${c?'cancel':''}"><td class="adm" ${isAdmin()?'':'hidden'}><input type="checkbox" class="lck" value="${r.id}"></td><td>${esc(r.receipt_no)}</td><td>${r.order_date}</td><td>${fmtT(r.submitted_at)}</td><td>${esc(sName(r))}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td class="items">${items}</td><td class="r strike">${amt(r.total_amount)}</td><td class="r strike">${amt(r.self_pay)}</td><td class="r strike">${amt(r.credit_amt)}</td><td>${esc(r.credit_org||'')}</td><td><span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span></td><td style="white-space:nowrap">${act.join(' ')}</td></tr>`;}).join('')||'<tr><td colspan="15" class="hint">기간 내 내역 없음</td></tr>';
   $('#lFoot').innerHTML=rows.length?`<tr class="tot"><td colspan="${isAdmin()?9:8}" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td colspan="3"></td></tr>`:'';}
 $('#lAll').onchange=e=>$$('.lck').forEach(c=>c.checked=e.target.checked);
@@ -339,7 +340,7 @@ $('#lBody').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)r
     else if(a==='reopen'){await upd(id,{status:r.total_amount!=null&&r.use_type?'금액확정':'접수',cancelled_by:null,cancelled_at:null});}
     else if(a==='amount'){return amountForm(r);}
     else if(a==='done'){await upd(id,{status:'청구완료'});}
-    else if(a==='del'){if(!confirm(`${r.receipt_no} 건을 영구 삭제할까요? (이력 테이블에만 남습니다)`))return;const {error}=await sb.from('orders').delete().eq('id',id);if(error)throw error;}
+    else if(a==='del'){if(!confirm(`${r.receipt_no} 건을 영구 삭제할까요? (이력 테이블에만 남습니다)`))return;const {data:dd,error}=await sb.from('orders').delete().eq('id',id).select('id');if(error)throw error;if(!dd||!dd.length)throw new Error('삭제 권한이 없거나 이미 삭제된 건입니다.');}
     else if(a==='edit'){return editOrder(r);}
     toast('처리되었습니다.');loadList();}catch(err){toast(err.message,true);}};
 async function upd(id,patch){const {error}=await sb.from('orders').update(patch).eq('id',id);if(error)throw error;}
