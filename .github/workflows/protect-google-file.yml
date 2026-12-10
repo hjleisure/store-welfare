@@ -1,0 +1,32 @@
+name: Google 인증파일 보호
+# google82808c2e51d8002a.html 이 삭제·변경되면 자동 복구하고, 실패(빨간 X)로 표시해 소유자에게 메일 경고를 보냅니다.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 확인 및 자동 복구
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F=google82808c2e51d8002a.html
+          C='google-site-verification: google82808c2e51d8002a.html'
+          if [ -f "$F" ] && [ "$(cat "$F")" = "$C" ]; then echo "인증파일 정상"; exit 0; fi
+          printf '%s' "$C" > "$F"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "$F"
+          git commit -m "Google 인증파일 자동 복구 (삭제·변경 감지)"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          echo "::error::경고: Google 인증파일($F)이 삭제 또는 변경되어 자동 복구했습니다. 이 파일은 절대 삭제하지 마세요."
+          exit 1
