@@ -99,11 +99,12 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 
 #lTbl td,#lTbl th{white-space:nowrap}#lTbl td.items{white-space:normal;min-width:120px}#lTbl td:last-child{white-space:normal;min-width:118px}#lTbl td:last-child .btn{margin:1px 0}.pill{white-space:nowrap}
 /* PDF (인쇄용 — 흰 바탕 유지) */
-#pdf{position:absolute;left:-10000px;top:0;width:794px;background:#fff;color:#000;padding:28px 32px;font-size:11px;font-family:var(--font)}
+#pdfWrap{position:absolute;left:-10000px;top:0;width:0;height:0;overflow:hidden}
+#pdf{box-sizing:border-box;width:730px;background:#fff;color:#000;padding:20px 24px 0;font-size:11px;font-family:var(--font)}
 #pdf h1{font-family:var(--serif);font-size:19px;margin:0 0 2px;color:var(--pine)}
 #pdf .meta{color:#4A5652;font-size:11px;margin-bottom:10px}
 #pdf .kpi{border-top:2px solid var(--pine)}
-#pdf .tbl th,#pdf .tbl td{padding:4px 5px;font-size:10.5px;border:1px solid #B9C7C1;position:static}
+#pdf .tbl{width:100%;table-layout:auto}#pdf .tbl th,#pdf .tbl td{padding:4px 5px;font-size:10.5px;word-break:keep-all;overflow-wrap:anywhere;border:1px solid #B9C7C1;position:static}
 #pdf .tbl th{background:#EEF2F0}
 #pdf .sec{margin:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--pine)}
 #pdf .sign{margin-top:16px;display:flex;justify-content:flex-end}#pdf .sign table{border-collapse:collapse}
@@ -227,7 +228,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 
 <!-- 모달 -->
 <div class="overlay" id="modal" hidden><div class="box" id="modalBox"></div></div>
-<div id="pdf"></div>
+<div id="pdfWrap" aria-hidden="true"><div id="pdf"></div></div>
 <script>
 /* ★ 배포 시 새 Supabase 프로젝트 값으로 교체 (Project Settings → API) */
 const SUPABASE_URL='https://brtahiuisvfmlhelvewx.supabase.co';
@@ -379,9 +380,9 @@ $('#lPdf').onclick=()=>{if(!rows.length){toast('내역이 없습니다.',true);r
   <div class="sec">청구처별 외상액</div><table class="tbl"><thead><tr><th>청구처</th><th>건수</th><th>외상액</th></tr></thead><tbody>${Object.entries(byOrg).map(([k,o])=>`<tr><td class="l">${esc(k)}</td><td>${o.n}</td><td class="r">${won(o.c)}</td></tr>`).join('')}</tbody></table>
   <div class="sec">상세 내역</div><table class="tbl"><thead><tr><th>접수번호</th><th>일자</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>상태</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.receipt_no)}</td><td>${r.order_date.slice(5)}</td><td>${esc(storeMap[r.store_id]?.name)}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td class="l">${esc(itemsText(r))}</td><td class="r">${r.total_amount==null?'미입력':won(r.total_amount)}</td><td class="r">${r.self_pay==null?'-':won(r.self_pay)}</td><td class="r">${r.credit_amt==null?'-':won(r.credit_amt)}</td><td>${r.status}</td></tr>`).join('')}<tr class="tot"><td colspan="7" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td></td></tr></tbody></table>
   <div class="sign"><table><tr><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></table></div>`;
-  makePdf(html,`임직원할인_이용내역_${from}_${to}.pdf`,false);};
-async function makePdf(html,name,landscape){const el=$('#pdf');el.style.width=landscape?'1123px':'794px';el.innerHTML=html;toast('PDF 생성 중…');
-  try{await html2pdf().set({margin:[8,8,10,8],filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:landscape?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.kpi']}}).from(el).save();}
+  makePdf(html,`임직원할인_이용내역_${from}_${to}.pdf`,true);};
+async function makePdf(html,name,landscape){const el=$('#pdf');el.style.width=landscape?'1060px':'730px';  /* A4 인쇄 가능 폭(여백 8mm 제외)에 맞춤 — 넘치면 오른쪽이 잘림 */el.innerHTML=html;toast('PDF 생성 중…');
+  try{await html2pdf().set({margin:[8,8,10,8],filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:landscape?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.kpi','.sign']}}).from(el).save();}
   catch(e){toast('PDF 생성 실패: '+e.message,true);}finally{el.innerHTML='';}}
 
 /* ---------- 메뉴 ---------- */
