@@ -216,8 +216,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <div class="sub">명함을 직원에게 보여주신 뒤 아래를 입력하고, 완료 화면을 제시해 주세요.</div>
 
     <div class="step"><i>1</i><span>소속기관 <em>*</em></span></div>
-    <div class="f"><select id="orgSel"><option value="">선택하세요</option><option>HJ천주천보수련원</option><option>효정글로벌통일재단</option><option value="__etc">기타(직접 입력)</option></select>
-      <input type="text" id="orgEtc" placeholder="소속기관명 입력" maxlength="60" style="margin-top:8px" hidden></div>
+    <div class="f"><select id="orgSel"><option value="">선택하세요</option><option>HJ천주천보수련원</option><option>효정글로벌통일재단</option></select></div>
 
     <div class="step"><i>2</i><span>명함상 성명 <em>*</em></span></div>
     <div class="f"><input type="text" id="name" placeholder="예) 홍길동" maxlength="30" enterkeyhint="done"></div>
@@ -413,7 +412,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     renderCart();
   }
   function who(){
-    if(orgVal().length<2)return '소속기관을 선택(입력)해 주세요.';
+    if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     return '';
@@ -521,11 +520,10 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     $('#sumCnt').textContent='선택 '+cnt+'개';$('#sumAmt').textContent=won(amt);$('#sumSelf').textContent='';
     btn.disabled=cnt===0;
   }
-  $('#orgSel').onchange=function(){var etc=this.value==='__etc';$('#orgEtc').hidden=!etc;if(etc)$('#orgEtc').focus();};
-  function orgVal(){var v=$('#orgSel').value;return v==='__etc'?$('#orgEtc').value.trim():v;}
+  function orgVal(){return $('#orgSel').value;}
   function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:'';}
   function validate(){
-    if(orgVal().length<2)return '소속기관을 선택(입력)해 주세요.';
+    if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     if(cruise){if(!val('use'))return '이용구분을 선택해 주세요.';if(isBoard()&&!val('voy'))return '항차(1~5항차)를 선택해 주세요.';if(isBoard()&&paxVal()<1)return '탑승 인원을 1명 이상 입력해 주세요.';}
