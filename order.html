@@ -169,7 +169,11 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 .chead{display:flex;align-items:center;gap:8px}
 .ctog{flex:1;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 0;min-height:40px;cursor:pointer;text-align:left}
 .ctog b{font-size:15px;color:var(--pine)}.ctog span{font-size:14px;color:var(--slate);font-weight:700}.ctog i{font-style:normal;margin-left:auto;font-size:13px;font-weight:700;color:var(--lake)}
-.cart.closed .clist,.cart.closed #cEdit{display:none}
+.cart.closed .clist,.cart.closed #cEdit,.cart.closed #cClear{display:none}
+.ctog b,.ctog span,.ctog i{white-space:nowrap}.ctog{min-width:0}
+.chead button{padding:5px 11px;white-space:nowrap}
+@media (max-width:359px){.ctog .tw{display:none}.ctog i{margin-left:2px}}
+.chead button.clr{border-color:#EBC5BD;color:var(--stamp)}.chead button.clr.arm{background:var(--stamp);border-color:var(--stamp);color:#fff}
 .chead .ctog,.chead .ctog:disabled{border:0;background:transparent;color:inherit;padding:6px 0;border-radius:0;opacity:1;cursor:pointer}.chead .ctog:disabled{cursor:default}
 .chead button{border:1.5px solid var(--pine);background:#fff;color:var(--pine);border-radius:6px;padding:5px 14px;font-weight:700;cursor:pointer;min-height:34px}
 .chead button.on{background:var(--pine);color:#fff}
@@ -281,7 +285,6 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr></table>
     <table class="tbl" id="rCruise" style="margin-top:12px" hidden><tr><th>이용구분</th><td id="rUse" class="l"></td></tr><tr id="rVoyRow"><th>항차·인원</th><td id="rVoy" class="l"></td></tr><tr><th>이용금액</th><td class="l" style="font-weight:600;color:var(--slate)">매표소에서 기록</td></tr></table>
     <table class="tbl" id="rMenuTbl" style="margin-top:12px"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="rItems"></tbody></table>
-    <div class="pay" id="rPay"><div class="me"><small>본인부담 (영업장에서 결제)</small><b id="rSelf"></b></div><div><small>외상(소속기관 청구)</small><b id="rCredit"></b></div></div>
     <button class="btn ghost" type="button" id="btnAgain">다른 주문 추가 등록</button>
     <div class="foot">천원단지 임직원 복지 증진 및 시설 이용 활성화 사업<br>운영: 에이치제이레저개발(가평크루즈) 사업본부</div>
   </div>
@@ -293,14 +296,13 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 </div></div>
 
 <div class="cart closed" id="cart" hidden><div class="in">
-  <div class="chead"><button type="button" class="ctog" id="cTog" aria-expanded="false" aria-controls="cList"><b>주문 내역</b><span id="cCnt" aria-live="polite">0개</span><i id="cTogT">펼치기 ▲</i></button><button type="button" id="cEdit" disabled>수정</button></div>
+  <div class="chead"><button type="button" class="ctog" id="cTog" aria-expanded="false" aria-controls="cList"><b>주문 내역</b><span id="cCnt" aria-live="polite">0개</span><i id="cTogT">펼치기 ▲</i></button><button type="button" id="cClear" class="clr">전체 취소</button><button type="button" id="cEdit" disabled>수정</button></div>
   <div class="clist" id="cList"></div>
-  <div class="cfoot"><div class="sum"><small>총 합계</small><b id="cAmt">0원</b><div class="sp" id="cSelf"></div></div><button class="btn" type="button" id="cOrder" disabled>주문</button></div>
+  <div class="cfoot"><div class="sum"><small>총 합계</small><b id="cAmt">0원</b></div><button class="btn" type="button" id="cOrder" disabled>주문</button></div>
 </div></div>
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <h2 id="shTitle">주문 확인</h2><div class="who" id="shWho"></div>
   <table class="tbl"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="shItems"></tbody></table>
-  <div class="pay" style="border-top:1px solid var(--mist);border-radius:8px;margin-top:10px"><div class="me"><small>본인부담 (영업장에서 결제)</small><b id="shSelf"></b></div><div><small>외상(소속기관 청구)</small><b id="shCredit"></b></div></div>
   <div id="shConsent" style="margin-top:14px"></div>
   <div class="err" id="shErr"></div>
   <div class="row2"><button class="btn line" type="button" id="shBack">더 담기</button><button class="btn" type="button" id="shGo">주문 확정</button></div>
@@ -392,6 +394,9 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     $('#kBack').onclick=function(){if(navD>0)history.back();else{kPath.pop();renderK();}};
     $('#cTog').onclick=function(){cartOpen=!cartOpen;renderCart();};
     $('#cEdit').onclick=function(){editMode=!editMode;renderCart();};
+    var clrT=null;$('#cClear').onclick=function(){var b=$('#cClear');
+      if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='다시 눌러 취소';clearTimeout(clrT);clrT=setTimeout(function(){b.classList.remove('arm');b.textContent='전체 취소';},3000);return;}
+      clearTimeout(clrT);b.classList.remove('arm');b.textContent='전체 취소';qty={};pick={};editMode=false;cartOpen=false;renderCart();if(!$('#kPanel').hidden)renderK();toastK('주문 내역을 모두 비웠습니다');};
     $('#cOrder').onclick=function(){openSheet(false);};
     $('#shBack').onclick=function(){if(navD>0&&history.state&&history.state.sheet)history.back();else closeSheet();};
     $('#sheet').onclick=function(e){if(e.target.id==='sheet')$('#shBack').click();};
@@ -461,9 +466,9 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var it=items(),cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate),self=amt-credit;
     if(!it.length){editMode=false;cartOpen=false;}
     var cart=$('#cart');cart.classList.toggle('closed',!cartOpen);
-    $('#cTog').setAttribute('aria-expanded',String(cartOpen));$('#cTogT').textContent=it.length?(cartOpen?'접기 ▼':'펼치기 ▲'):'';$('#cTog').disabled=!it.length;
-    $('#cCnt').textContent=cnt+'개';$('#cAmt').textContent=won(amt);$('#cSelf').textContent=amt?('본인부담 '+won(self)+' · 외상 '+won(credit)):'';
-    $('#cOrder').disabled=!cnt;$('#cEdit').disabled=!cnt;$('#cEdit').classList.toggle('on',editMode);$('#cEdit').textContent=editMode?'완료':'수정';
+    $('#cTog').setAttribute('aria-expanded',String(cartOpen));$('#cTogT').innerHTML=it.length?(cartOpen?'<span class="tw">접기 </span>▼':'<span class="tw">펼치기 </span>▲'):'';$('#cTog').disabled=!it.length;
+    $('#cCnt').textContent=cnt+'개';$('#cAmt').textContent=won(amt);
+    $('#cOrder').disabled=!cnt;$('#cEdit').disabled=!cnt;$('#cClear').disabled=!cnt;$('#cEdit').classList.toggle('on',editMode);$('#cEdit').textContent=editMode?'완료':'수정';
     $('#cList').innerHTML=it.length?it.map(function(i){return '<div class="citem'+(editMode?' ed':'')+'" data-id="'+i.menu_id+'"><span class="cn">'+esc(i.name)+'</span>'+
       (editMode?'<button type="button" class="m" aria-label="빼기">−</button><span class="cq">'+i.qty+'</span><button type="button" class="p" aria-label="더하기">＋</button><button type="button" class="del">삭제</button>':'<span class="cq">×'+i.qty+'</span>')+
       '<span class="ca">'+won(i.amount)+'</span></div>';}).join(''):'<div class="cempty">담은 메뉴가 없습니다</div>';
@@ -478,7 +483,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var it=items();if(!it.length)return;var amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate);
     $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')';
     $('#shItems').innerHTML=it.map(function(i){return '<tr><td class="l">'+esc(i.name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td></tr>';}).join('')+'<tr class="tot"><td class="l">합계</td><td>'+it.reduce(function(a,b){return a+b.qty},0)+'</td><td>'+won(amt)+'</td></tr>';
-    $('#shSelf').textContent=won(amt-credit);$('#shCredit').textContent=won(credit);$('#shErr').textContent='';
+    $('#shErr').textContent='';
     if(!fromPop)push({k:kPath.slice(),sheet:true});
     $('#sheet').hidden=false;document.body.style.overflow='hidden';
     var box=$('#sheet .box');box.scrollTop=0;$('#shTitle').setAttribute('tabindex','-1');try{$('#shTitle').focus({preventScroll:true});}catch(e){}
@@ -511,7 +516,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   function sum(){
     var it=items();var cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0);
     var credit=Math.round(amt*rate),self=amt-credit;
-    $('#sumCnt').textContent='선택 '+cnt+'개';$('#sumAmt').textContent=won(amt);$('#sumSelf').textContent=amt?('본인부담 '+won(self)+' · 외상 '+won(credit)):'';
+    $('#sumCnt').textContent='선택 '+cnt+'개';$('#sumAmt').textContent=won(amt);$('#sumSelf').textContent='';
     btn.disabled=cnt===0;
   }
   $('#orgSel').onchange=function(){var etc=this.value==='__etc';$('#orgEtc').hidden=!etc;if(etc)$('#orgEtc').focus();};
@@ -537,11 +542,10 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     api(body).then(function(j){
       $('#rNo').textContent=j.receipt_no;$('#rTime').textContent=fmtTs(j.submitted_at||new Date().toISOString());
       $('#rStore').textContent=j.store;$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
-      $('#rCruise').hidden=!j.cruise;$('#rMenuTbl').hidden=!!j.cruise;$('#rPay').hidden=!!j.cruise;
+      $('#rCruise').hidden=!j.cruise;$('#rMenuTbl').hidden=!!j.cruise;
       if(j.cruise){$('#rUse').textContent=(j.use_type==='MD'?'굿즈샵':j.use_type);$('#rVoyRow').hidden=!j.voyage;$('#rVoy').textContent=j.voyage?(j.voyage+'항차 · '+j.pax+'명'):'';}
       var tb=$('#rItems');tb.innerHTML='';(j.items||[]).forEach(function(i){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+esc(i.menu_name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td>';tb.appendChild(tr);});
       var tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td class="l">합계</td><td></td><td>'+won(j.total_amount)+'</td>';tb.appendChild(tr);
-      $('#rSelf').textContent=won(j.self_pay);$('#rCredit').textContent=won(j.credit_amt);
       if(kiosk){closeSheet();$('#cart').hidden=true;leaveHistory();}
       $('#frm').hidden=true;$('#bar').hidden=true;$('#done').hidden=false;window.scrollTo(0,0);
     }).catch(function(e){err.textContent=e.message||'전송 실패';err.scrollIntoView({block:'center'});})
