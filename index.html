@@ -270,6 +270,7 @@ async function boot(){
   $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;
   $('#meInfo').textContent=(isAdmin()?'관리자':(myStore()?.name||'매점'))+' · '+me.name;
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isAdmin());
+  if(isAdmin())checkGoogleFile();
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
   const sel=$('#lStore');sel.innerHTML='<option value="">전체</option>';stores.forEach(s=>sel.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`));
   const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`));
@@ -514,6 +515,13 @@ function renderAv(){const rs=avFiltered();const act=rs.filter(r=>r.상태!=='취
 $('#avPdf').onclick=()=>{const rs=avFiltered();const st=$('#avStore').value||'전체 매점';
   const html=`<h1>임직원 할인 이용내역 (보관 파일)</h1><div class="meta">${esc(st)} · 기간 ${$('#avFrom').value} ~ ${$('#avTo').value} · 출력 ${today()} · 작성 ${esc(me.name)}</div>${$('#avKpi').outerHTML}<table class="tbl">${$('#avTbl thead').outerHTML}<tbody>${$('#avTbl tbody').innerHTML}</tbody></table>`;
   makePdf(html,`임직원할인_보관내역_${$('#avFrom').value}_${$('#avTo').value}.pdf`,true);};
+
+/* ---------- Google 인증파일 확인 (삭제 시 경고) ---------- */
+const GFILE='google82808c2e51d8002a.html',GBODY='google-site-verification: google82808c2e51d8002a.html';
+async function checkGoogleFile(){if(!/github\.io$/.test(location.hostname))return;
+  let ok=false;try{const r=await fetch(GFILE+'?t='+Date.now(),{cache:'no-store'});ok=r.ok&&(await r.text()).trim()===GBODY;}catch{}
+  if(ok)return;
+  modal(`<h2 style="color:var(--stamp)">⚠ Google 인증파일이 없습니다</h2><div class="hint" style="line-height:1.7"><b>${GFILE}</b> 파일이 GitHub에서 삭제되었거나 내용이 바뀌었습니다.<br>이 파일이 없으면 Google 검색 콘솔 인증이 풀리고, Chrome 빨간 경고 화면이 다시 나올 수 있습니다.<br><br>GitHub 자동 복구가 보통 1~2분 안에 되돌립니다. 10분 후에도 이 경고가 계속되면 PC 앱 폴더의 <b>app/${GFILE}</b> 파일을 GitHub에 다시 올리세요.</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="closeModal()">확인</button></div>`);}
 
 /* ---------- 모달 ---------- */
 function modal(html){$('#modalBox').innerHTML=html;$('#modal').hidden=false;}
