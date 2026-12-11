@@ -320,7 +320,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var dev=LS.get('soDev');if(!dev){dev=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())).slice(0,32);LS.set('soDev',dev);}
   var code=new URLSearchParams(location.search).get('store')||'';
   var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
-  var store=null,menus=[],qty={},rate=0.5,cruise=false,kiosk=false;
+  var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   var err=$('#err'),btn=$('#btnPay');
 
   function api(body){
@@ -339,7 +339,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     $('#storeName').textContent=label;document.title=label+' 임직원 할인 주문';
     var lg=$('#storeLogo');lg.onload=function(){lg.hidden=false;lg.alt=store.name+' 로고';document.querySelector('.top').classList.add('haslogo');};lg.onerror=function(){lg.remove();};
     if(/^[a-z0-9-]+$/.test(store.code||''))lg.src='logo-'+store.code+'.png';   // 영업장 로고 (없으면 이름만 표시)
-    cruise=store.kind==='cruise';
+    goods=store.kind==='goods';cruise=store.kind==='cruise'||goods;   // goods = 메뉴 없는 소품샵(이용구분만 선택)
     if(cruise){setupCruise();}else if(isKiosk()){setupKiosk();}else{renderMenu();}
     $('#loading').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)syncCartH();
   }).catch(function(e){fatal(e.message);});
@@ -500,13 +500,17 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   function paxVal(){var n=parseInt($('#pax').value,10);return isNaN(n)?0:n;}
   function setupCruise(){
     $('#menuBox').hidden=true;$('#cruiseBox').hidden=false;
+    if(goods){var uts=(store.use_types&&store.use_types.length)?store.use_types:['상품구매'];var u=$('#use');u.className='seg';u.style.gridTemplateColumns='repeat('+Math.min(uts.length,4)+',1fr)';
+      u.innerHTML=uts.map(function(x,i){return '<input type="radio" name="use" id="use'+(i+1)+'" value="'+esc(x)+'"><label for="use'+(i+1)+'">'+esc(x)+'</label>';}).join('');
+      if(uts.length===1)u.querySelector('input').checked=true;
+      var nl=document.querySelector('#cruiseBox .note-line');if(nl)nl.textContent='이용금액은 매장 직원이 POS 기록 기준으로 입력합니다.';}
     if(store.self_pay_per_pax)$('#perPax').textContent=Number(store.self_pay_per_pax).toLocaleString('ko-KR');
     try{var p=new URLSearchParams(location.search).get('use');if(p){var r=document.querySelector('#use input[value="'+p+'"]');if(r)r.checked=true;}}catch(e){}
     document.querySelectorAll('#use input').forEach(function(r){r.addEventListener('change',syncCruise);});
     $('#paxMinus').onclick=function(){$('#pax').value=Math.max(1,paxVal()-1);syncCruise();};
     $('#paxPlus').onclick=function(){$('#pax').value=Math.min(99,paxVal()+1);syncCruise();};
     $('#pax').oninput=syncCruise;
-    btn.textContent='등록하기';syncCruise();
+    btn.textContent=goods?'결제':'등록하기';syncCruise();
   }
   function syncCruise(){
     var b=isBoard();$('#voyWrap').hidden=!b;$('#paxWrap').hidden=!b;
@@ -553,11 +557,11 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
       if(kiosk){closeSheet();$('#cart').hidden=true;leaveHistory();}
       $('#frm').hidden=true;$('#bar').hidden=true;$('#done').hidden=false;window.scrollTo(0,0);
     }).catch(function(e){err.textContent=e.message||'전송 실패';err.scrollIntoView({block:'center'});})
-      .then(function(){btn.disabled=false;btn.textContent=kiosk?'주문 확정':(cruise?'등록하기':'결제');if(cruise)syncCruise();});
+      .then(function(){btn.disabled=false;btn.textContent=kiosk?'주문 확정':(cruise&&!goods?'등록하기':'결제');if(cruise)syncCruise();});
   }
   $('#btnAgain').onclick=function(){
     qty={};document.querySelectorAll('.menu .qty span').forEach(function(s){s.textContent='0'});document.querySelectorAll('.menu .qty').forEach(function(q){q.classList.remove('on')});document.querySelectorAll('.menu .minus').forEach(function(b){b.disabled=true});
-    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});$('#consent').checked=false;err.textContent='';
+    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});if(goods){var u1=document.querySelectorAll('#use input');if(u1.length===1)u1[0].checked=true;}$('#consent').checked=false;err.textContent='';
     if(cruise){$('#pax').value=1;syncCruise();}else if(kiosk){$('#kPanel').hidden=true;$('#kOpen').hidden=false;kPath=[];pick={};editMode=false;cartOpen=false;}else{sum();}
     $('#done').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)renderCart();window.scrollTo(0,0);
   };

@@ -313,7 +313,9 @@ async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
   if(isAdmin()&&$('#lStore').value)q=q.eq('store_id',$('#lStore').value);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
   const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}rows=data||[];
   $('#lTitle').textContent=(isAdmin()?($('#lStore').value?storeMap[$('#lStore').value].name:'전체 영업장'):(myStore()?.name||''))+(!$('#lPointWrap').hidden&&$('#lPoint').value?' '+$('#lPoint').value:'')+' 이용내역';renderList();}
-const isCruiseStore=id=>storeMap[id]?.kind==='cruise';
+const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
+const isGoodsStore=id=>storeMap[id]?.kind==='goods';
+const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
 const sName=r=>(storeMap[r.store_id]?.name||r.store_id)+(r.point?' '+r.point:'');   // 층(POS) 구분 영업장은 '효정카페 1층'처럼 표시
 const storePoints=id=>(storeMap[id]?.points)||[];
 function syncPoint(){const sid=isAdmin()?$('#lStore').value:me.store_id;const pts=sid?storePoints(+sid):[];
@@ -347,13 +349,13 @@ async function upd(id,patch){const {error}=await sb.from('orders').update(patch)
 $('#lBulkDone').onclick=()=>bulk('청구완료');$('#lBulkReopen').onclick=()=>bulk('접수');
 async function bulk(status){let ids=$$('.lck:checked').map(c=>+c.value);if(status==='청구완료'){const skip=ids.filter(id=>rows.find(x=>x.id===id)?.total_amount==null);if(skip.length)toast('금액 미입력 '+skip.length+'건은 제외했습니다.',true);ids=ids.filter(id=>!skip.includes(id));}if(!ids.length){toast('선택된 건이 없습니다.',true);return;}
   const {error}=await sb.from('orders').update({status}).in('id',ids);if(error){toast(error.message,true);return;}toast(ids.length+'건 처리');loadList();}
-function amountForm(r){const ut=r.use_type||'크루즈 승선';
+function amountForm(r){const uts=useTypesOf(r.store_id),ut=r.use_type||uts[0];
   modal(`<h2>금액 입력 · ${esc(r.receipt_no)}</h2><div class="hint">${esc(r.org_name)} ${esc(r.staff_name)} (${esc(r.relation)}) · ${r.order_date}</div>
-  <label class="f">이용구분<select id="aUse">${['크루즈 승선','MD','선내매점'].map(x=>`<option value="${x}" ${x===ut?'selected':''}>${utLabel(x)}</option>`).join('')}</select></label>
+  <label class="f">이용구분<select id="aUse">${uts.map(x=>`<option value="${x}" ${x===ut?'selected':''}>${utLabel(x)}</option>`).join('')}</select></label>
   <div class="row" id="aBoard"><label class="f" style="flex:1">항차<select id="aVoy"><option value="">-</option>${[1,2,3,4,5].map(v=>`<option value="${v}" ${v===r.voyage?'selected':''}>${v}항차</option>`).join('')}</select></label><label class="f" style="flex:1">인원<input id="aPax" type="number" min="1" value="${r.pax??1}"></label></div>
-  <label class="f">이용금액(정가, 매표·POS 기준)<input id="aTot" type="number" min="0" value="${r.total_amount??''}" placeholder="예) 24000"></label>
+  <label class="f">이용금액(정가, ${isGoodsStore(r.store_id)?'POS':'매표·POS'} 기준)<input id="aTot" type="number" min="0" value="${r.total_amount??''}" placeholder="예) 24000"></label>
   <div class="row"><label class="f" style="flex:1">본인부담<input id="aSelf" type="number" min="0" value="${r.self_pay??''}"></label><label class="f" style="flex:1">외상액<input id="aCr" type="number" min="0" value="${r.credit_amt??''}"></label></div>
-  <div class="hint">본인부담 자동 계산: 크루즈 승선 = 1인 ${won(storeMap[r.store_id]?.self_pay_per_pax||2000)}원 × 인원 / MD·선내매점 = 50%. 필요하면 직접 고칠 수 있습니다.</div>
+  <div class="hint">${isGoodsStore(r.store_id)?`본인부담 자동 계산: 이용금액의 ${Math.round((1-Number(storeMap[r.store_id]?.discount_rate??0.5))*100)}%. 필요하면 직접 고칠 수 있습니다.`:`본인부담 자동 계산: 크루즈 승선 = 1인 ${won(storeMap[r.store_id]?.self_pay_per_pax||2000)}원 × 인원 / MD·선내매점 = 50%. 필요하면 직접 고칠 수 있습니다.`}</div>
   <label class="f">청구처(외상 귀속)<input id="aCredit" value="${esc(r.credit_org||r.org_name||'')}"></label>
   <label class="f">비고<input id="aNote" value="${esc(r.note||'')}"></label><div class="err" id="aErr"></div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="aSave">저장</button></div>`);
@@ -395,7 +397,7 @@ async function makePdf(html,name,landscape){const el=$('#pdf');el.style.width=la
 /* ---------- 메뉴 ---------- */
 $('#mStore').onchange=loadMenu;let menus=[];
 function mStoreId(){return isAdmin()?+$('#mStore').value:me.store_id;}
-async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent='가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·굿즈샵·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
+async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent=isGoodsStore(sid)?`${storeMap[sid]?.name||'이 영업장'}은 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(${useTypesOf(sid).join('·')})만 고르고, 금액은 [이용내역]에서 직원이 POS 기준으로 입력합니다.`:'가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·굿즈샵·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
   const {data,error}=await sb.from('menus').select('*').eq('store_id',sid).order('sort').order('id');if(error){toast(error.message,true);return;}menus=data||[];
   const hasPt=storePoints(sid).length>0;$('#mTbl').classList.toggle('nopt',!hasPt);
   $('#mBody').innerHTML=menus.map(m=>`<tr><td>${m.sort}</td><td>${esc(m.category||'')}</td><td class="ptc">${esc(m.point||'공통')}</td><td class="l">${esc(m.name)}</td><td class="r">${won(m.price)}</td>
