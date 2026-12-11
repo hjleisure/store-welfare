@@ -516,7 +516,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var b=isBoard();$('#voyWrap').hidden=!b;$('#paxWrap').hidden=!b;
     var u=val('use');
     $('#sumCnt').textContent=u?('이용구분: '+u+(b?' · '+paxVal()+'명':'')):'이용구분을 선택해 주세요';
-    $('#sumAmt').textContent='금액은 매표소 기록';
+    $('#sumAmt').textContent=goods?'금액은 매장 POS 기록':'금액은 매표소 기록';
     $('#sumSelf').textContent=b&&store.self_pay_per_pax?('본인부담 예상 '+won(store.self_pay_per_pax*Math.max(1,paxVal()))):(u?'본인부담 50%':'');
     btn.disabled=!u;
   }
