@@ -150,7 +150,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 .kbig.ice{background:#EAF3F7;border-color:#BFD9E3;color:#1F5B75}
 .kbig.hot{background:#FBEDEA;border-color:#EBC5BD;color:#9A3B2C}
 .kbig:active{transform:scale(.98)}
-.ktabs{display:flex;gap:0;border-bottom:1.5px solid var(--mist);background:var(--paper);position:sticky;top:52px;z-index:4}
+.ktabs{display:flex;gap:0;border-bottom:1.5px solid var(--mist);background:var(--paper);position:sticky;top:0;z-index:4}
+#kView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100vh - var(--cartH,0px) - 52px - 96px);max-height:calc(100dvh - var(--cartH,0px) - 52px - 96px)}   /* 목록은 패널 안에서 스크롤 — 상단 바 위로 상품이 올라가지 않음(iOS Safari) */
 .ktabs button{flex:1 1 0;min-width:0;border:0;background:transparent;padding:14px 2px;font-size:15.5px;font-weight:700;color:var(--slate);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
 .ktabs button.on{color:var(--pine);border-bottom-color:var(--pine);background:#fff}
 .klist{padding:0 12px}
@@ -424,7 +425,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   }
   function go(k){kPath.push(k);push({k:kPath.slice()});renderK();$('#kPanel').scrollIntoView({block:'start'});}
   function renderK(){
-    var n=at(kPath),v=$('#kView');
+    var n=at(kPath),v=$('#kView');v.scrollTop=0;
     $('#kBack').disabled=!kPath.length;$('#kPath').textContent=['메뉴'].concat(kPath).join(' › ');
     if(!n){kPath=[];return renderK();}
     var allLeaf=n.k.length&&n.k.every(function(k){return isLeaf(n.c[k]);})&&kPath.length>=2;
