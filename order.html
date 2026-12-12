@@ -233,6 +233,12 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
       <input type="radio" name="rel" id="rel4" value="기타"><label for="rel4">기타</label>
     </div>
     <div class="hint">가족·지인이 이용하는 경우에도 명함상 임직원의 소속기관·성명을 적어 주세요.</div>
+    <div id="actBox" hidden>
+      <div class="step"><i>+</i><span>실제 이용객 이름 <em>*</em></span></div>
+      <div class="f"><input type="text" id="actName" placeholder="예) 김철수" maxlength="30" enterkeyhint="next"></div>
+      <div class="step"><i>+</i><span>실제 이용객 소속 <em>*</em></span></div>
+      <div class="f"><input type="text" id="actOrg" placeholder="예) 청심교회 · 소속이 없으면 '없음'" maxlength="60" enterkeyhint="done"></div>
+    </div>
 
     <div id="menuBox">
     <div class="step"><i>4</i><span>메뉴 선택 <em>*</em></span></div>
@@ -268,7 +274,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <div class="consent">
       <p><b>개인정보 수집·이용 및 제3자 제공 동의</b></p>
       <ul>
-        <li>수집 항목: 명함상 소속기관·성명, 관계, 주문 내역·금액</li>
+        <li>수집 항목: 명함상 소속기관·성명, 관계, 주문 내역·금액<span id="actConsent" hidden>, 본인이 아닌 경우 실제 이용객 이름·소속</span></li>
         <li>수집 목적: 임직원 할인 적용, 이용내역 관리 및 소속기관 외상 청구·정산</li>
         <li>보유 기간: 청구·정산 완료 후 회계처리 기준 기간까지 보관 후 파기</li>
         <li>제3자 제공: 외상 청구·정산을 위해 이용내역을 소속기관에 제공</li>
@@ -285,7 +291,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <h1>주문이 접수되었습니다</h1>
     <div class="show">이 화면을 영업장 직원에게 보여주세요</div>
     <div class="rcpt"><div class="stamp" aria-hidden="true">접수</div><small>접수번호</small><b id="rNo">—</b><div class="t" id="rTime">—</div></div>
-    <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr></table>
+    <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr><tr id="rActRow" hidden><th>이용객</th><td id="rAct" colspan="3" class="l"></td></tr></table>
     <table class="tbl" id="rCruise" style="margin-top:12px" hidden><tr><th>이용구분</th><td id="rUse" class="l"></td></tr><tr id="rVoyRow"><th>항차·인원</th><td id="rVoy" class="l"></td></tr><tr><th>이용금액</th><td class="l" style="font-weight:600;color:var(--slate)">매표소에서 기록</td></tr></table>
     <table class="tbl" id="rMenuTbl" style="margin-top:12px"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="rItems"></tbody></table>
     <button class="btn ghost" type="button" id="btnAgain">다른 주문 추가 등록</button>
@@ -323,6 +329,13 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var code=new URLSearchParams(location.search).get('store')||'';
   var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
+  var askAct=code==='hyojeong-cafe'&&point==='3층';   // 본인이 아닐 때 실제 주문자 받기 — 우선 효정카페 3층만
+  function needAct(){return askAct&&!!val('rel')&&val('rel')!=='본인';}
+  function syncAct(){$('#actBox').hidden=!needAct();}
+  if(askAct)$('#actConsent').hidden=false;
+  document.querySelectorAll('#rel input').forEach(function(r){r.addEventListener('change',syncAct);});
+  function actName(){return needAct()?$('#actName').value.trim():'';}
+  function actOrg(){return needAct()?$('#actOrg').value.trim():'';}
   var err=$('#err'),btn=$('#btnPay');
 
   function api(body){
@@ -421,6 +434,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
+    if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
+    if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     return '';
   }
   function go(k){kPath.push(k);push({k:kPath.slice()});renderK();$('#kPanel').scrollIntoView({block:'start'});}
@@ -488,7 +503,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var m=who();if(m){err.textContent=m;err.scrollIntoView({block:'center'});return;}
     var pc=pendCnt();if(pc){toastK('담지 않은 메뉴 '+pc+'개가 있습니다. [담기]를 먼저 눌러 주세요');return;}
     var it=items();if(!it.length)return;var amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate);
-    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')';
+    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')'+(actName()?' · 이용객 '+actName()+(actOrg()?' ('+actOrg()+')':''):'');
     $('#shItems').innerHTML=it.map(function(i){return '<tr><td class="l">'+esc(i.name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td></tr>';}).join('')+'<tr class="tot"><td class="l">합계</td><td>'+it.reduce(function(a,b){return a+b.qty},0)+'</td><td>'+won(amt)+'</td></tr>';
     $('#shErr').textContent='';
     if(!fromPop)push({k:kPath.slice(),sheet:true});
@@ -536,6 +551,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
+    if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
+    if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     if(cruise){if(!val('use'))return '이용구분을 선택해 주세요.';if(isBoard()&&!val('voy'))return '항차(1~5항차)를 선택해 주세요.';if(isBoard()&&paxVal()<1)return '탑승 인원을 1명 이상 입력해 주세요.';}
     else if(!items().length)return '메뉴를 1개 이상 선택해 주세요.';
     if(!$('#consent').checked)return '개인정보 수집·이용 동의에 체크해 주세요.';
@@ -546,12 +563,14 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   function submit(err,btn){
     var m=validate();err.textContent=m;if(m){err.scrollIntoView({block:'center'});return;}
     var body={작업:'제출',store:code,point:point,consent:true,org_name:orgVal(),staff_name:$('#name').value.trim(),relation:val('rel'),website:$('#website').value};
+    if(needAct()){body.actual_name=actName();body.actual_org=actOrg();}
     if(cruise){body.use_type=val('use');if(isBoard()){body.voyage=Number(val('voy'));body.pax=paxVal();}}
     else{body.items=items().map(function(i){return {menu_id:i.menu_id,qty:i.qty}});}
     btn.disabled=true;btn.textContent='전송 중…';
     api(body).then(function(j){
       $('#rNo').textContent=j.receipt_no;$('#rTime').textContent=fmtTs(j.submitted_at||new Date().toISOString());
       $('#rStore').textContent=j.store+(j.point?' '+j.point:'');$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
+      var an=j.actual_name||'',ao=j.actual_org||'';$('#rActRow').hidden=!an;$('#rAct').textContent=an?an+(ao?' ('+ao+')':''):'';
       $('#rCruise').hidden=!j.cruise;$('#rMenuTbl').hidden=!!j.cruise;
       if(j.cruise){$('#rUse').textContent=(j.use_type==='MD'?'굿즈샵':j.use_type);$('#rVoyRow').hidden=!j.voyage;$('#rVoy').textContent=j.voyage?(j.voyage+'항차 · '+j.pax+'명'):'';}
       var tb=$('#rItems');tb.innerHTML='';(j.items||[]).forEach(function(i){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+esc(i.menu_name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td>';tb.appendChild(tr);});
@@ -563,7 +582,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   }
   $('#btnAgain').onclick=function(){
     qty={};document.querySelectorAll('.menu .qty span').forEach(function(s){s.textContent='0'});document.querySelectorAll('.menu .qty').forEach(function(q){q.classList.remove('on')});document.querySelectorAll('.menu .minus').forEach(function(b){b.disabled=true});
-    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});if(goods){var u1=document.querySelectorAll('#use input');if(u1.length===1)u1[0].checked=true;}$('#consent').checked=false;err.textContent='';
+    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});if(goods){var u1=document.querySelectorAll('#use input');if(u1.length===1)u1[0].checked=true;}$('#consent').checked=false;err.textContent='';$('#actName').value='';$('#actOrg').value='';syncAct();
     if(cruise){$('#pax').value=1;syncCruise();}else if(kiosk){$('#kPanel').hidden=true;$('#kOpen').hidden=false;kPath=[];pick={};editMode=false;cartOpen=false;}else{sum();}
     $('#done').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)renderCart();window.scrollTo(0,0);
   };
