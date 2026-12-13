@@ -150,6 +150,11 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 .kbig.ice{background:#EAF3F7;border-color:#BFD9E3;color:#1F5B75}
 .kbig.hot{background:#FBEDEA;border-color:#EBC5BD;color:#9A3B2C}
 .kbig:active{transform:scale(.98)}
+.kbig.ktake{font-size:19px;gap:6px;padding:8px 6px;text-align:center}
+.kbig.ktake span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.kbig.ktake small{word-break:keep-all;line-height:1.35}
+.kbig.ktake input{width:24px;height:24px;accent-color:var(--pine);flex:none;margin:0}
+.kbig.ktake.on{border-color:var(--pine);background:#EAF2EE}
 .ktabs{display:flex;gap:0;border-bottom:1.5px solid var(--mist);background:var(--paper);position:sticky;top:0;z-index:4}
 #kView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100vh - var(--cartH,0px) - 52px - 96px);max-height:calc(100dvh - var(--cartH,0px) - 52px - 96px)}   /* 목록은 패널 안에서 스크롤 — 상단 바 위로 상품이 올라가지 않음(iOS Safari) */
 .ktabs button{flex:1 1 0;min-width:0;border:0;background:transparent;padding:14px 2px;font-size:15.5px;font-weight:700;color:var(--slate);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
@@ -291,7 +296,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <h1>주문이 접수되었습니다</h1>
     <div class="show">이 화면을 영업장 직원에게 보여주세요</div>
     <div class="rcpt"><div class="stamp" aria-hidden="true">접수</div><small>접수번호</small><b id="rNo">—</b><div class="t" id="rTime">—</div></div>
-    <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr><tr id="rActRow" hidden><th>이용객</th><td id="rAct" colspan="3" class="l"></td></tr></table>
+    <table class="tbl"><tr><th>영업장</th><td id="rStore"></td><th>관계</th><td id="rRel"></td></tr><tr><th>소속</th><td id="rOrg" colspan="3" class="l"></td></tr><tr><th>성명</th><td id="rName" colspan="3" class="l"></td></tr><tr id="rActRow" hidden><th>이용객</th><td id="rAct" colspan="3" class="l"></td></tr><tr id="rTakeRow" hidden><th>포장</th><td colspan="3" class="l"><b>테이크아웃</b></td></tr></table>
     <table class="tbl" id="rCruise" style="margin-top:12px" hidden><tr><th>이용구분</th><td id="rUse" class="l"></td></tr><tr id="rVoyRow"><th>항차·인원</th><td id="rVoy" class="l"></td></tr><tr><th>이용금액</th><td class="l" style="font-weight:600;color:var(--slate)">매표소에서 기록</td></tr></table>
     <table class="tbl" id="rMenuTbl" style="margin-top:12px"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="rItems"></tbody></table>
     <button class="btn ghost" type="button" id="btnAgain">다른 주문 추가 등록</button>
@@ -329,6 +334,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var code=new URLSearchParams(location.search).get('store')||'';
   var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
+  var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
+  var takeout=false;
   var askAct=code==='hyojeong-cafe'&&point==='3층';   // 본인이 아닐 때 실제 주문자 받기 — 우선 효정카페 3층만
   function needAct(){return askAct&&!!val('rel')&&val('rel')!=='본인';}
   function syncAct(){$('#actBox').hidden=!needAct();}
@@ -416,7 +423,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     $('#cEdit').onclick=function(){editMode=!editMode;renderCart();};
     var clrT=null;$('#cClear').onclick=function(){var b=$('#cClear');
       if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='다시 눌러 취소';clearTimeout(clrT);clrT=setTimeout(function(){b.classList.remove('arm');b.textContent='전체 취소';},3000);return;}
-      clearTimeout(clrT);b.classList.remove('arm');b.textContent='전체 취소';qty={};pick={};editMode=false;cartOpen=false;renderCart();if(!$('#kPanel').hidden)renderK();toastK('주문 내역을 모두 비웠습니다');};
+      clearTimeout(clrT);b.classList.remove('arm');b.textContent='전체 취소';qty={};pick={};editMode=false;cartOpen=false;takeout=false;renderCart();if(!$('#kPanel').hidden)renderK();toastK('주문 내역을 모두 비웠습니다');};
     $('#cOrder').onclick=function(){openSheet(false);};
     $('#shBack').onclick=function(){if(navD>0&&history.state&&history.state.sheet)history.back();else closeSheet();};
     $('#sheet').onclick=function(e){if(e.target.id==='sheet')$('#shBack').click();};
@@ -453,8 +460,10 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
       inList=n.c[t].items.length>0;
     } else {
       v.innerHTML='<div class="kgrid">'+n.k.map(function(k){var c=n.c[k];var cnt=countItems(c);var cls=/^ICE$/i.test(k)?' ice':/^HOT$/i.test(k)?' hot':'';
-        return '<button type="button" class="kbig'+cls+'" data-go="'+esc(k)+'">'+esc(k)+'<small>'+(cnt?cnt+'개 메뉴':'준비 중')+'</small></button>';}).join('')+'</div>';
+        return '<button type="button" class="kbig'+cls+'" data-go="'+esc(k)+'">'+esc(k)+'<small>'+(cnt?cnt+'개 메뉴':'준비 중')+'</small></button>';}).join('')+
+        (askTake&&n.c['병음료']?'<label class="kbig ktake'+(takeout?' on':'')+'"><span><input type="checkbox" id="takeout"'+(takeout?' checked':'')+'>Take-out</span><small>주문완료 후 말씀해 주세요.</small></label>':'')+'</div>';
       v.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
+      var tk=v.querySelector('#takeout');if(tk)tk.onchange=function(){takeout=tk.checked;tk.closest('.ktake').classList.toggle('on',takeout);};
     }
     bindList(v);syncAdd();
   }
@@ -503,7 +512,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var m=who();if(m){err.textContent=m;err.scrollIntoView({block:'center'});return;}
     var pc=pendCnt();if(pc){toastK('담지 않은 메뉴 '+pc+'개가 있습니다. [담기]를 먼저 눌러 주세요');return;}
     var it=items();if(!it.length)return;var amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate);
-    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')'+(actName()?' · 이용객 '+actName()+(actOrg()?' ('+actOrg()+')':''):'');
+    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')'+(actName()?' · 이용객 '+actName()+(actOrg()?' ('+actOrg()+')':''):'')+(takeout?' · 테이크아웃':'');
     $('#shItems').innerHTML=it.map(function(i){return '<tr><td class="l">'+esc(i.name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td></tr>';}).join('')+'<tr class="tot"><td class="l">합계</td><td>'+it.reduce(function(a,b){return a+b.qty},0)+'</td><td>'+won(amt)+'</td></tr>';
     $('#shErr').textContent='';
     if(!fromPop)push({k:kPath.slice(),sheet:true});
@@ -555,6 +564,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     if(cruise){if(!val('use'))return '이용구분을 선택해 주세요.';if(isBoard()&&!val('voy'))return '항차(1~5항차)를 선택해 주세요.';if(isBoard()&&paxVal()<1)return '탑승 인원을 1명 이상 입력해 주세요.';}
     else if(!items().length)return '메뉴를 1개 이상 선택해 주세요.';
+    else if(!items().some(function(i){return i.amount>0;}))return '옵션만으로는 주문할 수 없습니다. 메뉴를 함께 골라 주세요.';
     if(!$('#consent').checked)return '개인정보 수집·이용 동의에 체크해 주세요.';
     return '';
   }
@@ -564,13 +574,14 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var m=validate();err.textContent=m;if(m){err.scrollIntoView({block:'center'});return;}
     var body={작업:'제출',store:code,point:point,consent:true,org_name:orgVal(),staff_name:$('#name').value.trim(),relation:val('rel'),website:$('#website').value};
     if(needAct()){body.actual_name=actName();body.actual_org=actOrg();}
+    if(askTake&&takeout)body.takeout=true;
     if(cruise){body.use_type=val('use');if(isBoard()){body.voyage=Number(val('voy'));body.pax=paxVal();}}
     else{body.items=items().map(function(i){return {menu_id:i.menu_id,qty:i.qty}});}
     btn.disabled=true;btn.textContent='전송 중…';
     api(body).then(function(j){
       $('#rNo').textContent=j.receipt_no;$('#rTime').textContent=fmtTs(j.submitted_at||new Date().toISOString());
       $('#rStore').textContent=j.store+(j.point?' '+j.point:'');$('#rOrg').textContent=j.org_name;$('#rName').textContent=j.staff_name;$('#rRel').textContent=j.relation;
-      var an=j.actual_name||'',ao=j.actual_org||'';$('#rActRow').hidden=!an;$('#rAct').textContent=an?an+(ao?' ('+ao+')':''):'';
+      var an=j.actual_name||'',ao=j.actual_org||'';$('#rTakeRow').hidden=!j.takeout;$('#rActRow').hidden=!an;$('#rAct').textContent=an?an+(ao?' ('+ao+')':''):'';
       $('#rCruise').hidden=!j.cruise;$('#rMenuTbl').hidden=!!j.cruise;
       if(j.cruise){$('#rUse').textContent=(j.use_type==='MD'?'굿즈샵':j.use_type);$('#rVoyRow').hidden=!j.voyage;$('#rVoy').textContent=j.voyage?(j.voyage+'항차 · '+j.pax+'명'):'';}
       var tb=$('#rItems');tb.innerHTML='';(j.items||[]).forEach(function(i){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+esc(i.menu_name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td>';tb.appendChild(tr);});
@@ -582,7 +593,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   }
   $('#btnAgain').onclick=function(){
     qty={};document.querySelectorAll('.menu .qty span').forEach(function(s){s.textContent='0'});document.querySelectorAll('.menu .qty').forEach(function(q){q.classList.remove('on')});document.querySelectorAll('.menu .minus').forEach(function(b){b.disabled=true});
-    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});if(goods){var u1=document.querySelectorAll('#use input');if(u1.length===1)u1[0].checked=true;}$('#consent').checked=false;err.textContent='';$('#actName').value='';$('#actOrg').value='';syncAct();
+    document.querySelectorAll('#rel input,#use input,#voy input').forEach(function(r){r.checked=false});if(goods){var u1=document.querySelectorAll('#use input');if(u1.length===1)u1[0].checked=true;}$('#consent').checked=false;err.textContent='';$('#actName').value='';$('#actOrg').value='';syncAct();takeout=false;
     if(cruise){$('#pax').value=1;syncCruise();}else if(kiosk){$('#kPanel').hidden=true;$('#kOpen').hidden=false;kPath=[];pick={};editMode=false;cartOpen=false;}else{sum();}
     $('#done').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)renderCart();window.scrollTo(0,0);
   };
