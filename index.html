@@ -276,7 +276,7 @@ async function boot(){
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
   const sel=$('#lStore');sel.innerHTML='<option value="">전체</option>';stores.forEach(s=>sel.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`));
   syncPoint();$('#lStore').onchange=syncPoint;
-  const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`));
+  const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(s.name)} ${esc(p)}</option>`));else ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페 1층/3층'으로 나눠 표시
   const [a,b]=range('month');$('#dFrom').value=a;$('#dTo').value=b;$('#lFrom').value=a;$('#lTo').value=b;
   showTab(isAdmin()?'dash':'list');}
 $$('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -396,9 +396,11 @@ async function makePdf(html,name,landscape){const el=$('#pdf');el.style.width=la
 
 /* ---------- 메뉴 ---------- */
 $('#mStore').onchange=loadMenu;let menus=[];
-function mStoreId(){return isAdmin()?+$('#mStore').value:me.store_id;}
+function mStoreId(){return isAdmin()?+String($('#mStore').value).split('|')[0]:me.store_id;}
+function mPoint(){return isAdmin()?(String($('#mStore').value).split('|')[1]||null):null;}
+function mTitle(){return (storeMap[mStoreId()]?.name||'')+(mPoint()?' '+mPoint():'');}
 async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent=isGoodsStore(sid)?`${storeMap[sid]?.name||'이 영업장'}은 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(${useTypesOf(sid).join('·')})만 고르고, 금액은 [이용내역]에서 직원이 POS 기준으로 입력합니다.`:'가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·굿즈샵·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
-  const {data,error}=await sb.from('menus').select('*').eq('store_id',sid).order('sort').order('id');if(error){toast(error.message,true);return;}menus=data||[];
+  const {data,error}=await sb.from('menus').select('*').eq('store_id',sid).order('sort').order('id');if(error){toast(error.message,true);return;}menus=data||[];const mp=mPoint();if(mp)menus=menus.filter(m=>!m.point||m.point===mp);   // 선택한 층 + 공통 메뉴만
   const hasPt=storePoints(sid).length>0;$('#mTbl').classList.toggle('nopt',!hasPt);
   $('#mBody').innerHTML=menus.map(m=>`<tr><td>${m.sort}</td><td>${esc(m.category||'')}</td><td class="ptc">${esc(m.point||'공통')}</td><td class="l">${esc(m.name)}</td><td class="r">${won(m.price)}</td>
     <td><input type="checkbox" data-m="sold_out" data-id="${m.id}" ${m.sold_out?'checked':''}></td><td><input type="checkbox" data-m="active" data-id="${m.id}" ${m.active?'checked':''} ${isAdmin()?'':'disabled'}></td>
@@ -408,9 +410,9 @@ $('#mBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.md){if(!confirm('이 메뉴를 삭제할까요? (과거 주문 내역은 유지됩니다)'))return;const {error}=await sb.from('menus').delete().eq('id',+b.dataset.md);if(error)toast(error.message,true);else loadMenu();}
   if(b.dataset.me)menuForm(menus.find(m=>m.id===+b.dataset.me));};
 $('#mAdd').onclick=()=>menuForm(null);
-function menuForm(m){modal(`<h2>${m?'메뉴 수정':'메뉴 추가'} · ${esc(storeMap[mStoreId()]?.name)}</h2>
+function menuForm(m){const defPt=m?(m.point||''):(mPoint()||'');modal(`<h2>${m?'메뉴 수정':'메뉴 추가'} · ${esc(mTitle())}</h2>
   <label class="f">분류 (선택)<input id="fCat" value="${esc(m?.category||'')}" placeholder="예) 커피, 음료, 디저트"></label>
-  ${storePoints(mStoreId()).length?`<label class="f">층 (판매 위치)<select id="fPoint"><option value="">공통 (모든 층)</option>${storePoints(mStoreId()).map(p=>`<option ${m?.point===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}
+  ${storePoints(mStoreId()).length?`<label class="f">층 (판매 위치)<select id="fPoint"><option value="">공통 (모든 층)</option>${storePoints(mStoreId()).map(p=>`<option ${defPt===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}
   <label class="f">메뉴명<input id="fName" value="${esc(m?.name||'')}"></label>
   <label class="f">가격(원)<input id="fPrice" type="number" min="0" value="${m?.price??''}"></label>
   <label class="f">순서<input id="fSort" type="number" value="${m?.sort??100}"></label><div class="err" id="fErr"></div>
