@@ -313,7 +313,7 @@ async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
   let q=sb.from('orders').select('*,order_items(menu_name,qty,unit_price,amount)').gte('order_date',from).lte('order_date',to).order('order_date').order('id');
   if(isAdmin()&&$('#lStore').value)q=q.eq('store_id',$('#lStore').value);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
   const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}rows=data||[];
-  $('#lTitle').textContent=(isAdmin()?($('#lStore').value?storeMap[$('#lStore').value].name:'전체 영업장'):(myStore()?.name||''))+(!$('#lPointWrap').hidden&&$('#lPoint').value?' '+$('#lPoint').value:'')+' 이용내역';renderList();}
+  {const sid=isAdmin()?$('#lStore').value:me.store_id;const lp=!$('#lPointWrap').hidden&&$('#lPoint').value;$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}renderList();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
 const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
@@ -383,7 +383,7 @@ $('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','�
   const blob=new Blob(['﻿'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`임직원할인_이용내역_${$('#lFrom').value}_${$('#lTo').value}.csv`;a.click();};
 $('#lPdf').onclick=()=>{if(!rows.length){toast('내역이 없습니다.',true);return;}const from=$('#lFrom').value,to=$('#lTo').value;
   const act=rows.filter(r=>r.status!=='취소');const s=k=>act.reduce((a,r)=>a+Number(r[k]||0),0);
-  const by={};act.forEach(r=>{const o=by[r.store_id]||(by[r.store_id]={name:storeMap[r.store_id]?.name,n:0,t:0,sp:0,c:0});o.n++;o.t+=r.total_amount||0;o.sp+=r.self_pay||0;o.c+=r.credit_amt||0;});
+  const by={};act.forEach(r=>{const k=r.store_id+'|'+(r.point||'');const o=by[k]||(by[k]={name:sName(r),n:0,t:0,sp:0,c:0});o.n++;o.t+=r.total_amount||0;o.sp+=r.self_pay||0;o.c+=r.credit_amt||0;});
   const byOrg={};act.forEach(r=>{const k=r.credit_org||r.org_name;const o=byOrg[k]||(byOrg[k]={n:0,c:0});o.n++;o.c+=r.credit_amt||0;});
   const html=`<h1>영업장 임직원 할인 이용내역 보고</h1><div class="meta">${esc($('#lTitle').textContent)} · 기간 ${from} ~ ${to} · 출력 ${today()} · 작성 ${esc(me.name)}</div>
   <div class="kpi"><div><small>건수</small><b>${act.length}건</b></div><div><small>이용금액</small><b>${won(s('total_amount'))}원</b></div><div><small>본인부담</small><b>${won(s('self_pay'))}원</b></div><div><small>외상(청구)액</small><b>${won(s('credit_amt'))}원</b></div></div>
@@ -523,10 +523,11 @@ $('#avFile').onchange=async e=>{const files=[...e.target.files];if(!files.length
 ['avFrom','avTo','avStore','avStatus'].forEach(id=>$('#'+id).onchange=renderAv);$('#avQ').oninput=renderAv;
 function avFiltered(){const f=$('#avFrom').value,t=$('#avTo').value,st=$('#avStore').value,ss=$('#avStatus').value,q=$('#avQ').value.trim().toLowerCase();
   return avRows.filter(r=>(!f||r.일자>=f)&&(!t||r.일자<=t)&&(!st||r.영업장===st)&&(!ss||r.상태===ss)&&(!q||[r.성명,r.소속기관,r.접수번호,r.청구처].join(' ').toLowerCase().includes(q)));}
+function avName(r){if(!r.층)return r.영업장||'';const st=stores.find(x=>x.name===r.영업장);return st?pLabel(st.id,r.층):(r.영업장+' '+r.층);}   // 보관 파일 영업장명: 층별 표시명 적용
 function renderAv(){const rs=avFiltered();const act=rs.filter(r=>r.상태!=='취소');const s=k=>act.reduce((a,r)=>a+(Number(r[k])||0),0);
   $('#avKpi').innerHTML=`<div><small>이용 건수</small><b>${won(act.length)}건</b></div><div><small>이용금액(정가)</small><b>${won(s('이용금액'))}원</b></div><div class="g"><small>본인부담</small><b>${won(s('본인부담'))}원</b></div><div class="a"><small>외상(기관 청구)</small><b>${won(s('외상액'))}원</b></div><div><small>취소</small><b>${won(rs.length-act.length)}건</b></div>`;
   const n=v=>v===''||v==null?'-':won(v);
-  $('#avTbl tbody').innerHTML=rs.slice(0,AV_MAX).map(r=>`<tr${r.상태==='취소'?' style="color:var(--steel);text-decoration:line-through"':''}><td>${esc(r.접수번호)}</td><td>${esc(r.일자)}</td><td>${esc(r.영업장)}${r.층?' '+esc(r.층):''}</td><td class="l">${esc(r.소속기관)}</td><td>${esc(r.성명)}</td><td>${esc(r.관계)}</td><td class="l">${esc(r.주문내역)}</td><td class="r">${n(r.이용금액)}</td><td class="r">${n(r.본인부담)}</td><td class="r">${n(r.외상액)}</td><td>${esc(r.청구처)}</td><td>${esc(r.상태)}</td></tr>`).join('')||'<tr><td colspan="12" class="hint">조건에 맞는 내역 없음</td></tr>';
+  $('#avTbl tbody').innerHTML=rs.slice(0,AV_MAX).map(r=>`<tr${r.상태==='취소'?' style="color:var(--steel);text-decoration:line-through"':''}><td>${esc(r.접수번호)}</td><td>${esc(r.일자)}</td><td>${esc(avName(r))}</td><td class="l">${esc(r.소속기관)}</td><td>${esc(r.성명)}</td><td>${esc(r.관계)}</td><td class="l">${esc(r.주문내역)}</td><td class="r">${n(r.이용금액)}</td><td class="r">${n(r.본인부담)}</td><td class="r">${n(r.외상액)}</td><td>${esc(r.청구처)}</td><td>${esc(r.상태)}</td></tr>`).join('')||'<tr><td colspan="12" class="hint">조건에 맞는 내역 없음</td></tr>';
   $('#avMore').textContent=rs.length>AV_MAX?`${won(rs.length)}건 중 앞 ${won(AV_MAX)}건만 표시합니다. 기간·영업장으로 좁혀 보세요. (합계는 전체 기준)`:'';}
 $('#avPdf').onclick=()=>{const rs=avFiltered();const st=$('#avStore').value||'전체 영업장';
   const html=`<h1>임직원 할인 이용내역 (보관 파일)</h1><div class="meta">${esc(st)} · 기간 ${$('#avFrom').value} ~ ${$('#avTo').value} · 출력 ${today()} · 작성 ${esc(me.name)}</div>${$('#avKpi').outerHTML}<table class="tbl">${$('#avTbl thead').outerHTML}<tbody>${$('#avTbl tbody').innerHTML}</tbody></table>`;
