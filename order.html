@@ -336,7 +336,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
   var takeout=false;
-  var askAct=code==='hyojeong-cafe'&&point==='3층';   // 본인이 아닐 때 실제 주문자 받기 — 우선 효정카페 3층만
+  var askAct=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 본인이 아닐 때 실제 이용객 이름·소속 받기 — 마리나 카페, 효정라운지카페(3층)
   function needAct(){return askAct&&!!val('rel')&&val('rel')!=='본인';}
   function syncAct(){$('#actBox').hidden=!needAct();}
   if(askAct)$('#actConsent').hidden=false;
