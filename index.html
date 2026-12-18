@@ -13,6 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
 /* 디자인 v2 (2026-12-08) — 소나무·호수 팔레트, 조용하고 촘촘한 업무 화면 */
 :root{
@@ -152,7 +153,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
   <div class="kpi" id="lKpi"></div>
   <div class="row between"><span class="hint" id="lCount"></span>
     <div class="row"><span id="lBulk" hidden><button class="btn sm" id="lBulkDone">선택 건 청구완료</button> <button class="btn sm" id="lBulkReopen">선택 건 접수로</button></span>
-      <button class="btn" id="lCsv">CSV</button><button class="btn primary" id="lPdf">⬇ 보고용 PDF</button></div></div>
+      <button class="btn" id="lFnd" hidden title="효정글로벌통일재단 제출용 재단이용대장(엑셀 양식)">⬇ 재단이용내역</button><button class="btn" id="lCsv">CSV</button><button class="btn primary" id="lPdf">⬇ 보고용 PDF</button></div></div>
   <div style="overflow:auto;margin-top:8px"><table class="tbl" id="lTbl"><thead><tr><th class="adm"><input type="checkbox" id="lAll"></th><th>접수번호</th><th>일자</th><th>시각</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>실제 이용객<br>(소속)</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>청구처</th><th>상태</th><th>처리</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
   <div class="hint" style="margin-top:6px">상태: 접수 → (가평크루즈는 금액 입력 시 금액확정) → 청구완료(관리자, 월말 청구 후) / 취소. 일반 영업장 담당자는 금액·내용을 수정할 수 없고, 가평크루즈 담당자는 금액을 입력합니다.</div>
 </div></section>
@@ -320,7 +321,7 @@ async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
   let q=sb.from('orders').select('*,order_items(menu_name,qty,unit_price,amount)').gte('order_date',from).lte('order_date',to).order('order_date').order('id');
   const [lsid,lpt]=String($('#lStore').value||'').split('|');if(isAdmin()&&lsid)q=q.eq('store_id',lsid);if(isAdmin()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
   const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}rows=data||[];
-  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}renderList();}
+  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}renderList();syncFnd();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
 const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
@@ -390,6 +391,38 @@ function editOrder(r){if(r.use_type)return amountForm(r);modal(`<h2>내역 수�
 $('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','소속기관','성명','관계','실제 이용객','실제 이용객 소속','주문내역','이용금액','본인부담','외상액','청구처','상태'];
   const body=rows.map(r=>[r.receipt_no,r.order_date,fmtT(r.submitted_at),sName(r),r.org_name,r.staff_name,r.relation,actOf(r).name,actOf(r).org,itemsText(r),r.total_amount,r.self_pay,r.credit_amt,r.credit_org||'',r.status].map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;}).join(','));
   const blob=new Blob(['﻿'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`임직원할인_이용내역_${$('#lFrom').value}_${$('#lTo').value}.csv`;a.click();};
+/* 재단이용대장(효정글로벌통일재단 제출 양식) — 마리나카페·효정카페·효정라운지카페에서만. 소속기관=효정글로벌통일재단, 취소 제외 */
+const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe'];
+function fndTarget(){let sid,pt;if(isAdmin()){[sid,pt]=String($('#lStore').value||'').split('|');}else{sid=me.store_id;pt=!$('#lPointWrap').hidden?$('#lPoint').value:'';}
+  if(!sid)return null;const st=storeMap[+sid];if(!st||!FND_CODES.includes(st.code))return null;if(storePoints(+sid).length&&!pt)return null;   // 층이 있는 영업장(효정카페)은 층까지 골라야 매장명이 정해짐
+  return{sid:+sid,pt:pt||'',name:pt?pLabel(+sid,pt):st.name};}
+function syncFnd(){const t=fndTarget();$('#lFnd').hidden=!t;}
+$('#lStore').addEventListener('change',syncFnd);$('#lPoint').addEventListener('change',syncFnd);
+async function buildFoundationLedger(E,buf,opt){
+  const wb=new E.Workbook();await wb.xlsx.load(buf);const ws=wb.worksheets[0];
+  const list=opt.rows||[];const n=Math.max(list.length,20);const extra=n-20;
+  if(extra>0)ws.duplicateRow(25,extra,true);
+  const totalRow=26+extra;
+  ws.getCell('A2').value='이용매장명 : '+(opt.store||'');
+  for(let i=0;i<n;i++){const r=6+i,d=list[i];
+    ws.getCell('A'+r).value=i+1;ws.getCell('B'+r).value=d?d.date:null;ws.getCell('C'+r).value=d?d.staff:null;
+    ws.getCell('D'+r).value=d?(d.rel==='지인'?null:d.rel):null;ws.getCell('E'+r).value=d&&d.rel==='지인'?(d.actual||''):null;
+    ws.getCell('F'+r).value=d&&d.total!=null?Number(d.total):null;ws.getCell('G'+r).value=d&&d.self!=null?Number(d.self):null;ws.getCell('H'+r).value=d&&d.credit!=null?Number(d.credit):null;
+    ['F','G','H'].forEach(c=>{const x=ws.getCell(c+r);x.numFmt='#,##0';x.alignment={horizontal:'right',vertical:'middle',indent:1};x.font={name:'Malgun Gothic',size:10};});}
+  ['F','G','H'].forEach(c=>{ws.getCell(c+totalRow).value={formula:`SUM(${c}6:${c}${totalRow-1})`};});
+  ws.pageSetup.printArea='A1:H'+totalRow;
+  return wb.xlsx.writeBuffer();}
+$('#lFnd').onclick=async()=>{const t=fndTarget();if(!t){toast('마리나카페·효정카페·효정라운지카페를 선택한 뒤 조회해 주세요.',true);return;}
+  const from=$('#lFrom').value,to=$('#lTo').value;
+  const src=rows.filter(r=>r.store_id===t.sid&&(r.point||'')===t.pt&&r.status!=='취소'&&String(r.org_name||'').replace(/\s+/g,'')===FND_ORG);
+  if(!src.length){toast('기간 내 효정글로벌통일재단 이용 건이 없습니다.',true);return;}
+  if(src.some(r=>r.total_amount==null))toast('금액 미입력 건이 있어 빈칸으로 나갑니다.',true);
+  const list=src.map(r=>({date:String(r.order_date||'').slice(0,10),staff:r.staff_name||'',rel:r.relation==='가족'?'가족':r.relation==='지인'?'지인':'본인',actual:actOf(r).name,total:r.total_amount,self:r.self_pay,credit:r.credit_amt}));
+  try{$('#lFnd').disabled=true;const res=await fetch('재단이용대장_양식.xlsx?v='+Date.now());if(!res.ok)throw new Error('양식 파일을 불러오지 못했습니다.');
+    const out=await buildFoundationLedger(ExcelJS,await res.arrayBuffer(),{store:t.name,rows:list});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`재단이용대장_${t.name}_${from}_${to}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    toast(`재단이용대장 ${list.length}건 생성`);}
+  catch(e){toast(e.message,true);}finally{$('#lFnd').disabled=false;}};
 $('#lPdf').onclick=()=>{if(!rows.length){toast('내역이 없습니다.',true);return;}const from=$('#lFrom').value,to=$('#lTo').value;
   const act=rows.filter(r=>r.status!=='취소');const s=k=>act.reduce((a,r)=>a+Number(r[k]||0),0);
   const by={};act.forEach(r=>{const k=r.store_id+'|'+(r.point||'');const o=by[k]||(by[k]={name:sName(r),n:0,t:0,sp:0,c:0});o.n++;o.t+=r.total_amount||0;o.sp+=r.self_pay||0;o.c+=r.credit_amt||0;});
