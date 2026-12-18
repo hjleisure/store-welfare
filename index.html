@@ -54,7 +54,8 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 .btn:hover{border-color:var(--pine)}
 .btn.primary{background:var(--pine);border-color:var(--pine);color:#fff}.btn.primary:hover{background:var(--pine-2)}
 .btn.danger{color:var(--stamp);border-color:#EBC4C0}.btn.danger:hover{border-color:var(--stamp)}
-.btn.sm{padding:4px 9px;font-size:12px;min-height:28px}.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:4px 9px;font-size:12px;min-height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.chips .lb{font-size:12px;color:#6b7a75;margin-right:2px}.chips .sp{width:10px}.chip{border:1.5px solid var(--mist);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:#3b4a45;cursor:pointer;line-height:1.3}.chip.on{background:var(--pine);border-color:var(--pine);color:#fff}.btn:disabled{opacity:.45;cursor:default}
 
 /* KPI: 카드 나열 대신 한 줄 띠 */
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin:14px 0;border-top:2px solid var(--pine);border-bottom:1px solid var(--mist)}
@@ -150,6 +151,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
       <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
       <label class="f">상태<select id="lStatus"><option value="">전체</option><option>접수</option><option>금액확정</option><option>청구완료</option><option>취소</option></select></label>
       <button class="btn sm" data-lq="day">오늘</button><button class="btn sm" data-lq="month">이번 달</button><button class="btn primary" id="lLoad">조회</button></div></div>
+  <div class="chips" id="lChips"></div>
   <div class="kpi" id="lKpi"></div>
   <div class="row between"><span class="hint" id="lCount"></span>
     <div class="row"><span id="lBulk" hidden><button class="btn sm" id="lBulkDone">선택 건 청구완료</button> <button class="btn sm" id="lBulkReopen">선택 건 접수로</button></span>
@@ -316,12 +318,22 @@ $('#dPdf').onclick=()=>{const from=$('#dFrom').value,to=$('#dTo').value;
 
 /* ---------- 이용내역 ---------- */
 $$('[data-lq]').forEach(b=>b.onclick=()=>{const [a,c]=range(b.dataset.lq);$('#lFrom').value=a;$('#lTo').value=c;loadList();});
-$('#lLoad').onclick=loadList;let rows=[];
+$('#lLoad').onclick=loadList;let rows=[],allRows=[],lOrg='';   // allRows: 조회 결과 전체, rows: 소속기관 칩 적용 후(표·CSV·PDF·재단대장 모두 rows 기준)
+const ORG_CHIPS=[['','전체'],['효정글로벌통일재단','재단'],['HJ천주천보수련원','수련원']];
+const orgKey=r=>String(r.org_name||'').replace(/\s+/g,'');
+function applyOrg(){rows=lOrg?allRows.filter(r=>orgKey(r)===lOrg):allRows.slice();renderList();syncFnd();}
+function renderChips(){const sel=$('#lStore');let h='';
+  if(isAdmin()){h+='<span class="lb">영업장</span>'+[...sel.options].map(o=>`<button type="button" class="chip ${o.value===sel.value?'on':''}" data-st="${esc(o.value)}">${esc(o.text)}</button>`).join('')+'<span class="sp"></span>';}
+  h+='<span class="lb">소속기관</span>'+ORG_CHIPS.map(([v,t])=>`<button type="button" class="chip ${v===lOrg?'on':''}" data-org="${esc(v)}">${t}</button>`).join('');
+  $('#lChips').innerHTML=h;}
+$('#lChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.st!=null){$('#lStore').value=b.dataset.st;$('#lStore').dispatchEvent(new Event('change'));loadList();}
+  else{lOrg=b.dataset.org||'';renderChips();applyOrg();}};
 async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
   let q=sb.from('orders').select('*,order_items(menu_name,qty,unit_price,amount)').gte('order_date',from).lte('order_date',to).order('order_date').order('id');
   const [lsid,lpt]=String($('#lStore').value||'').split('|');if(isAdmin()&&lsid)q=q.eq('store_id',lsid);if(isAdmin()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
-  const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}rows=data||[];
-  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}renderList();syncFnd();}
+  const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}allRows=data||[];
+  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}renderChips();applyOrg();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
 const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
