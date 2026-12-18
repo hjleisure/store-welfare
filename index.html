@@ -121,6 +121,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
   <button data-tab="menu">메뉴</button>
   <button data-tab="store" data-admin>영업장</button>
   <button data-tab="users" data-admin>계정</button>
+  <button data-tab="roster" data-admin>명단</button>
   <button data-tab="archive" data-admin>보관</button>
   <button data-tab="qr">QR</button>
 </nav>
@@ -177,6 +178,12 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 </div></section>
 
 <!-- 보관 -->
+<section class="tab" id="tab-roster"><div class="card">
+  <div class="row between"><h2>임직원 명단</h2><div class="row"><label class="f">소속기관<select id="rsOrg"><option>효정글로벌통일재단</option><option>HJ천주천보수련원</option></select></label><button class="btn primary" id="rsAdd">+ 추가</button><button class="btn" id="rsBulk">여러 명 붙여넣기</button></div></div>
+  <div class="hint">명단이 등록된 소속기관은 QR 등록 시 명함상 성명이 명단에 있을 때만 주문할 수 있습니다(띄어쓰기 무시). 명단이 한 명도 없는 소속기관은 확인 없이 주문됩니다. 「사용」을 끄면 그 사람은 주문할 수 없습니다.</div>
+  <div class="row" style="margin-top:8px"><label class="f" style="flex:1">검색<input id="rsQ" placeholder="이름·부서"></label><span class="hint" id="rsCnt"></span></div>
+  <div style="overflow:auto;margin-top:8px"><table class="tbl" id="rsTbl"><thead><tr><th>부서</th><th>성명</th><th>사용</th><th>처리</th></tr></thead><tbody id="rsBody"></tbody></table></div>
+</div></section>
 <section class="tab" id="tab-archive"><div class="card">
   <h2>저장공간</h2>
   <div class="hint">무료 Supabase 저장 한도는 500MB입니다. 오래된 데이터는 엑셀로 내려받아 PC에 보관한 뒤 삭제해 공간을 확보하세요.</div>
@@ -281,7 +288,7 @@ async function boot(){
   showTab(isAdmin()?'dash':'list');}
 $$('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
-  ({dash:loadDash,list:loadList,menu:loadMenu,store:loadStores,users:loadUsers,qr:renderQr,archive:loadArchive})[t]?.();}
+  ({dash:loadDash,list:loadList,menu:loadMenu,store:loadStores,users:loadUsers,qr:renderQr,archive:loadArchive,roster:loadRoster})[t]?.();}
 async function fn(op,payload){const {data:{session}}=await sb.auth.getSession();
   const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'text/plain','Authorization':'Bearer '+(session?.access_token||'')},body:JSON.stringify({작업:op,...payload})});
   let j;try{j=await r.json();}catch{throw new Error('서버 응답 오류 '+r.status);}if(!j.ok)throw new Error(j.error||('오류 '+r.status));return j;}
@@ -535,6 +542,31 @@ function renderAv(){const rs=avFiltered();const act=rs.filter(r=>r.상태!=='취
 $('#avPdf').onclick=()=>{const rs=avFiltered();const st=$('#avStore').value||'전체 영업장';
   const html=`<h1>임직원 할인 이용내역 (보관 파일)</h1><div class="meta">${esc(st)} · 기간 ${$('#avFrom').value} ~ ${$('#avTo').value} · 출력 ${today()} · 작성 ${esc(me.name)}</div>${$('#avKpi').outerHTML}<table class="tbl">${$('#avTbl thead').outerHTML}<tbody>${$('#avTbl tbody').innerHTML}</tbody></table>`;
   makePdf(html,`임직원할인_보관내역_${$('#avFrom').value}_${$('#avTo').value}.pdf`,true);};
+
+/* ---------- 임직원 명단 (관리자) ---------- */
+let rsRows=[];
+async function loadRoster(){if(!isAdmin())return;const org=$('#rsOrg').value;const {data,error}=await sb.from('staff_roster').select('*').eq('org',org).order('dept').order('name');if(error){toast(error.message,true);return;}rsRows=data||[];renderRoster();}
+function renderRoster(){const q=$('#rsQ').value.trim().toLowerCase();const rs=rsRows.filter(r=>!q||(r.name+' '+(r.dept||'')).toLowerCase().includes(q));
+  $('#rsCnt').textContent=`${rs.length}명 (사용 ${rs.filter(r=>r.active).length}명)`;
+  $('#rsBody').innerHTML=rs.map(r=>`<tr><td class="l">${esc(r.dept||'')}</td><td>${esc(r.name)}</td><td><input type="checkbox" data-rs="active" data-id="${r.id}" ${r.active?'checked':''}></td><td><button class="btn sm" data-rse="${r.id}">수정</button> <button class="btn sm danger" data-rsd="${r.id}">삭제</button></td></tr>`).join('')||'<tr><td colspan="4" class="hint">등록된 명단이 없습니다. 이 소속기관은 이름 확인 없이 주문됩니다.</td></tr>';}
+$('#rsOrg').onchange=loadRoster;$('#rsQ').oninput=renderRoster;
+$('#rsBody').onchange=async e=>{const c=e.target;if(!c.dataset.rs)return;const {error}=await sb.from('staff_roster').update({active:c.checked}).eq('id',+c.dataset.id);if(error){toast(error.message,true);c.checked=!c.checked;}else toast('저장');};
+$('#rsBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rsd){const r=rsRows.find(x=>x.id===+b.dataset.rsd);if(!confirm(`${r.name} 을(를) 명단에서 삭제할까요?`))return;const {error}=await sb.from('staff_roster').delete().eq('id',r.id);if(error)toast(error.message,true);else loadRoster();}
+  if(b.dataset.rse)rosterForm(rsRows.find(x=>x.id===+b.dataset.rse));};
+$('#rsAdd').onclick=()=>rosterForm(null);
+function rosterForm(r){modal(`<h2>${r?'명단 수정':'명단 추가'} · ${esc($('#rsOrg').value)}</h2>
+  <label class="f">부서<input id="rsDept" value="${esc(r?.dept||'')}" placeholder="예) 천원궁 운영본부"></label>
+  <label class="f">성명<input id="rsName" value="${esc(r?.name||'')}"></label><div class="err" id="rsErr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="rsSave">저장</button></div>`);
+  $('#rsSave').onclick=async()=>{const row={org:$('#rsOrg').value,dept:$('#rsDept').value.trim()||null,name:$('#rsName').value.replace(/\s+/g,'')};if(row.name.length<2){$('#rsErr').textContent='성명을 입력하세요.';return;}
+    const {error}=r?await sb.from('staff_roster').update(row).eq('id',r.id):await sb.from('staff_roster').insert(row);if(error){$('#rsErr').textContent=/duplicate|unique/i.test(error.message)?'이미 명단에 있는 이름입니다.':error.message;return;}closeModal();toast('저장되었습니다.');loadRoster();};}
+$('#rsBulk').onclick=()=>{modal(`<h2>여러 명 붙여넣기 · ${esc($('#rsOrg').value)}</h2><div class="hint">엑셀에서 「부서 / 성명」 두 열을 복사해 붙여 넣으세요. 한 줄에 한 명, 부서와 성명은 탭·쉼표·공백으로 구분. 성명만 있어도 됩니다. 이미 있는 이름은 건너뜁니다.</div>
+  <textarea id="rsTxt" style="width:100%;height:220px;margin-top:8px;font:inherit"></textarea><div class="err" id="rsBErr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="rsBGo">등록</button></div>`);
+  $('#rsBGo').onclick=async()=>{const org=$('#rsOrg').value;const rows=$('#rsTxt').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\t|,|\s{2,}/).map(x=>x.trim()).filter(Boolean);if(p.length>=2)return{org,dept:p[0],name:p[p.length-1].replace(/\s+/g,'')};const q=l.split(/\s+/);return q.length>=2?{org,dept:q.slice(0,-1).join(' '),name:q[q.length-1]}:{org,dept:null,name:l.replace(/\s+/g,'')};}).filter(r=>r.name.length>=2);
+    if(!rows.length){$('#rsBErr').textContent='등록할 이름이 없습니다.';return;}
+    const {error}=await sb.from('staff_roster').upsert(rows,{onConflict:'org,name',ignoreDuplicates:true});if(error){$('#rsBErr').textContent=error.message;return;}closeModal();toast(`${rows.length}명 처리했습니다.`);loadRoster();};};
 
 /* ---------- Google 인증파일 확인 (삭제 시 경고) ---------- */
 const GFILE='google82808c2e51d8002a.html',GBODY='google-site-verification: google82808c2e51d8002a.html';

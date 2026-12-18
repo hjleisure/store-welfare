@@ -229,6 +229,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 
     <div class="step"><i>2</i><span>명함상 성명 <em>*</em></span></div>
     <div class="f"><input type="text" id="name" placeholder="예) 홍길동" maxlength="30" enterkeyhint="done"></div>
+    <div class="hint" id="rosterMsg" hidden></div>
 
     <div class="step"><i>3</i><span>명함상 이름과의 관계 <em>*</em></span></div>
     <div class="seg" id="rel">
@@ -440,6 +441,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   function who(){
     if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
+    if(roster.state==='no')return '임직원 명단에 없는 이름입니다. 명함상 성명을 확인해 주세요.';
+    if(roster.state==='checking')return '임직원 명단을 확인하는 중입니다. 잠시 후 다시 눌러 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
     if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
@@ -499,7 +502,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var cart=$('#cart');cart.classList.toggle('closed',!cartOpen);
     $('#cTog').setAttribute('aria-expanded',String(cartOpen));$('#cTogT').innerHTML=it.length?(cartOpen?'<span class="tw">접기 </span>▼':'<span class="tw">펼치기 </span>▲'):'';$('#cTog').disabled=!it.length;
     $('#cCnt').textContent=cnt+'개';$('#cAmt').textContent=won(amt);
-    $('#cOrder').disabled=!cnt;$('#cEdit').disabled=!cnt;$('#cClear').disabled=!cnt;$('#cEdit').classList.toggle('on',editMode);$('#cEdit').textContent=editMode?'완료':'수정';
+    $('#cOrder').disabled=!cnt||rosterBlocked();$('#cEdit').disabled=!cnt;$('#cClear').disabled=!cnt;$('#cEdit').classList.toggle('on',editMode);$('#cEdit').textContent=editMode?'완료':'수정';
     $('#cList').innerHTML=it.length?it.map(function(i){return '<div class="citem'+(editMode?' ed':'')+'" data-id="'+i.menu_id+'"><span class="cn">'+esc(i.name)+'</span>'+
       (editMode?'<button type="button" class="m" aria-label="빼기">−</button><span class="cq">'+i.qty+'</span><button type="button" class="p" aria-label="더하기">＋</button><button type="button" class="del">삭제</button>':'<span class="cq">×'+i.qty+'</span>')+
       '<span class="ca">'+won(i.amount)+'</span></div>';}).join(''):'<div class="cempty">담은 메뉴가 없습니다</div>';
@@ -544,7 +547,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     $('#sumCnt').textContent=u?('이용구분: '+u+(b?' · '+paxVal()+'명':'')):'이용구분을 선택해 주세요';
     $('#sumAmt').textContent=goods?'금액은 매장 POS 기록':'금액은 매표소 기록';
     $('#sumSelf').textContent=b&&store.self_pay_per_pax?('본인부담 예상 '+won(store.self_pay_per_pax*Math.max(1,paxVal()))):(u?'본인부담 50%':'');
-    btn.disabled=!u;
+    btn.disabled=!u||rosterBlocked();
   }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function items(){return menus.filter(function(m){return qty[m.id]>0}).map(function(m){return {menu_id:m.id,qty:qty[m.id],name:m.name,price:m.price,amount:m.price*qty[m.id]}})}
@@ -552,13 +555,34 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var it=items();var cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0);
     var credit=Math.round(amt*rate),self=amt-credit;
     $('#sumCnt').textContent='선택 '+cnt+'개';$('#sumAmt').textContent=won(amt);$('#sumSelf').textContent='';
-    btn.disabled=cnt===0;
+    btn.disabled=cnt===0||rosterBlocked();
   }
   function orgVal(){return $('#orgSel').value;}
+  /* 임직원 명단 확인 — 소속기관에 명단이 등록돼 있으면(현재 효정글로벌통일재단) 명함상 성명이 명단에 있을 때만 주문 가능 */
+  var roster={key:'',state:'none'};   // state: none(명단 없음/미확인) · checking · ok · no
+  var rosterT=null;
+  function rosterBlocked(){return roster.state==='no'||roster.state==='checking';}
+  function rosterText(){var m=$('#rosterMsg');var st=roster.state;m.hidden=st==='none';
+    if(st==='checking'){m.textContent='임직원 명단을 확인하는 중…';m.style.color='';}
+    else if(st==='ok'){m.textContent='✓ 임직원 명단에서 확인되었습니다.';m.style.color='var(--pine)';}
+    else if(st==='no'){m.textContent='임직원 명단에 없는 이름입니다. 명함상 성명(띄어쓰기 없이)을 다시 확인해 주세요. 명단에 없으면 소속기관 담당자에게 문의해 주세요.';m.style.color='var(--stamp)';}
+    syncRosterBtn();}
+  function syncRosterBtn(){var b=rosterBlocked();if(kiosk){$('#kOpen').disabled=b;var cnt=items().reduce(function(a,i){return a+i.qty},0);$('#cOrder').disabled=b||!cnt;}else if(cruise){btn.disabled=b||!val('use');}else{btn.disabled=b||items().length===0;}}
+  function rosterCheck(){var org=orgVal(),nm=$('#name').value.trim();var key=org+'|'+nm.replace(/\s+/g,'');
+    if(!org||nm.length<2){roster={key:key,state:'none'};rosterText();return;}
+    if(roster.key===key&&roster.state!=='checking')return;
+    roster={key:key,state:'checking'};rosterText();
+    api({작업:'명단확인',org_name:org,staff_name:nm}).then(function(j){if(roster.key!==key)return;roster.state=j.applies?(j.found?'ok':'no'):'none';rosterText();})
+      .catch(function(){if(roster.key!==key)return;roster.state='none';rosterText();});}
+  $('#orgSel').addEventListener('change',rosterCheck);
+  $('#name').addEventListener('input',function(){clearTimeout(rosterT);if(roster.state==='ok'){roster.state='none';rosterText();}rosterT=setTimeout(rosterCheck,600);});
+  $('#name').addEventListener('blur',function(){clearTimeout(rosterT);rosterCheck();});
   function val(n){var r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:'';}
   function validate(){
     if(orgVal().length<2)return '소속기관을 선택해 주세요.';
     if($('#name').value.trim().length<2)return '명함상 성명을 입력해 주세요.';
+    if(roster.state==='no')return '임직원 명단에 없는 이름입니다. 명함상 성명을 확인해 주세요.';
+    if(roster.state==='checking')return '임직원 명단을 확인하는 중입니다. 잠시 후 다시 눌러 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
     if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
