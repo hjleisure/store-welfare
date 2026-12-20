@@ -366,7 +366,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var lg=$('#storeLogo');lg.onload=function(){lg.hidden=false;lg.alt=store.name+' 로고';document.querySelector('.top').classList.add('haslogo');};lg.onerror=function(){lg.remove();};
     if(/^[a-z0-9-]+$/.test(store.code||''))lg.src='logo-'+store.code+'.png';   // 영업장 로고 (없으면 이름만 표시)
     goods=store.kind==='goods';cruise=store.kind==='cruise'||goods;   // goods = 메뉴 없는 소품샵(이용구분만 선택)
-    if(cruise){setupCruise();}else if(isKiosk()){setupKiosk();}else{renderMenu();}
+    if(cruise){setupCruise();}else if(isKiosk()){setupKiosk();}else{renderMenu();}syncRel4();
     $('#loading').hidden=true;$('#frm').hidden=false;$('#bar').hidden=kiosk;$('#cart').hidden=!kiosk;if(kiosk)syncCartH();
   }).catch(function(e){fatal(e.message);});
 
@@ -578,7 +578,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     api({작업:'명단확인',org_name:org,staff_name:nm}).then(function(j){if(roster.key!==key)return;roster.state=j.applies?(j.found?'ok':'no'):'none';rosterText();})
       .catch(function(){if(roster.key!==key)return;roster.state='none';rosterText();});}
   /* 효정글로벌통일재단 선택 시 관계 '기타' 숨김 (선택돼 있으면 해제) */
-  function syncRel4(){var hide=orgVal()==='효정글로벌통일재단';var r=$('#rel4'),l=document.querySelector('label[for="rel4"]');r.hidden=hide;if(l)l.style.display=hide?'none':'';$('#rel').classList.toggle('three',hide);if(hide&&r.checked){r.checked=false;syncAct();if(typeof syncCruise==='function'&&cruise)syncCruise();if(kiosk)syncRosterBtn();}}
+  function syncRel4(){var hide=orgVal()==='효정글로벌통일재단'||(!!store&&!cruise);   // 「기타」 숨김: 재단(전 영업장) + F&B 영업장(소속기관 무관)
+    var r=$('#rel4'),l=document.querySelector('label[for="rel4"]');r.hidden=hide;if(l)l.style.display=hide?'none':'';$('#rel').classList.toggle('three',hide);if(hide&&r.checked){r.checked=false;syncAct();if(typeof syncCruise==='function'&&cruise)syncCruise();if(kiosk)syncRosterBtn();}}
   $('#orgSel').addEventListener('change',function(){syncRel4();rosterCheck();});syncRel4();
   $('#name').addEventListener('input',function(){var el=$('#name');if(/\s/.test(el.value)){var c=el.selectionStart;var before=el.value.slice(0,c).replace(/\s+/g,'').length;el.value=el.value.replace(/\s+/g,'');try{el.setSelectionRange(before,before);}catch(e){}}clearTimeout(rosterT);if(roster.state==='ok'){roster.state='none';rosterText();}rosterT=setTimeout(rosterCheck,600);});
   $('#name').addEventListener('blur',function(){clearTimeout(rosterT);rosterCheck();});
