@@ -243,8 +243,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     <div id="actBox" hidden>
       <div class="step"><i>+</i><span>실제 이용객 이름 <em>*</em></span></div>
       <div class="f"><input type="text" id="actName" placeholder="예) 김철수" maxlength="30" enterkeyhint="next"></div>
-      <div class="step"><i>+</i><span>실제 이용객 소속 <em>*</em></span></div>
-      <div class="f"><input type="text" id="actOrg" placeholder="예) 소속기관 또는 교회" maxlength="60" enterkeyhint="done"></div>
+      <div id="actOrgWrap"><div class="step"><i>+</i><span>실제 이용객 소속 <em>*</em></span></div>
+      <div class="f"><input type="text" id="actOrg" placeholder="예) 소속기관 또는 교회" maxlength="60" enterkeyhint="done"></div></div>
     </div>
 
     <div id="menuBox">
@@ -339,12 +339,14 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
   var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
   var takeout=false;
   var askAct=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 본인이 아닐 때 실제 이용객 이름·소속 받기 — 마리나 카페, 효정라운지카페(3층)
-  function needAct(){return askAct&&!!val('rel')&&val('rel')!=='본인';}
+  var askActFriend=!askAct&&(code==='hyojeongyeon'||code==='hyojeong-cafe');   // 효정카페(1층)·효정연: 지인일 때만 실제 이용객 실명(이름만) 받기
+  function needAct(){var r=val('rel');return askAct?(!!r&&r!=='본인'):(askActFriend&&r==='지인');}
   function syncAct(){$('#actBox').hidden=!needAct();}
-  if(askAct)$('#actConsent').hidden=false;
+  if(askAct||askActFriend)$('#actConsent').hidden=false;
+  if(askActFriend)$('#actOrgWrap').hidden=true;
   document.querySelectorAll('#rel input').forEach(function(r){r.addEventListener('change',syncAct);});
   function actName(){return needAct()?$('#actName').value.trim():'';}
-  function actOrg(){return needAct()?$('#actOrg').value.trim():'';}
+  function actOrg(){return needAct()&&askAct?$('#actOrg').value.trim():'';}
   var err=$('#err'),btn=$('#btnPay');
 
   function api(body){
@@ -446,7 +448,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     if(roster.state==='checking')return '임직원 명단을 확인하는 중입니다. 잠시 후 다시 눌러 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
-    if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
+    if(needAct()&&askAct&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     return '';
   }
   function go(k){kPath.push(k);push({k:kPath.slice()});renderK();$('#kPanel').scrollIntoView({block:'start'});}
@@ -588,7 +590,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     if(roster.state==='checking')return '임직원 명단을 확인하는 중입니다. 잠시 후 다시 눌러 주세요.';
     if(!val('rel'))return '명함상 이름과의 관계를 선택해 주세요.';
     if(needAct()&&actName().length<2)return '실제 이용객 이름을 적어 주세요.';
-    if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
+    if(needAct()&&askAct&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     if(cruise){if(!val('use'))return '이용구분을 선택해 주세요.';if(isBoard()&&!val('voy'))return '항차(1~5항차)를 선택해 주세요.';if(isBoard()&&paxVal()<1)return '탑승 인원을 1명 이상 입력해 주세요.';}
     else if(!items().length)return '메뉴를 1개 이상 선택해 주세요.';
     else if(!items().some(function(i){return i.amount>0;}))return '옵션만으로는 주문할 수 없습니다. 메뉴를 함께 골라 주세요.';
