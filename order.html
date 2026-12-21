@@ -170,6 +170,12 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 .kadd{position:sticky;bottom:var(--cartH,0px);background:#fff;border-top:1px solid var(--mist);padding:10px 12px;z-index:3;border-radius:0 0 6px 6px}
 .kadd .pend{display:block;font-size:13px;font-weight:700;color:var(--warn);text-align:center;margin-bottom:6px}
 .kadd .btn{width:100%}
+.ksearch{padding:2px 14px 12px}.ksearch label{display:block;font-size:13px;font-weight:700;color:var(--slate);margin:0 0 6px}
+.ksearch .sbox{position:relative}.ksearch input{width:100%;border:1.5px solid var(--mist);border-radius:8px;padding:13px 44px 13px 42px;background:#fff;font-size:17px;min-height:50px;-webkit-appearance:none;appearance:none}
+.ksearch input:focus{outline:none;border-color:var(--pine)}.ksearch .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--steel)}
+.ksearch .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:36px;height:36px;font-size:20px;color:var(--steel);cursor:pointer}
+.kres-h{padding:4px 14px 2px;font-size:13px;color:var(--steel)}.kres-h b{color:var(--pine)}
+.krow .path{display:block;font-size:12px;color:var(--steel);margin-top:1px}.krow .tg{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}.krow .tg.ice{background:#E3F0F7;color:#1F5F86}.krow .tg.hot{background:#FBE9E5;color:#A2402E}
 .kempty{padding:28px 12px;text-align:center;color:var(--steel);font-size:15px}
 .knote{font-size:13px;color:var(--steel);text-align:center;padding:8px 12px 12px}
 /* 주문 내역 (하단 고정) */
@@ -466,16 +472,26 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
       v.innerHTML='<div class="kgrid">'+n.k.map(function(k){var c=n.c[k];var cnt=countItems(c);var cls=/^ICE$/i.test(k)?' ice':/^HOT$/i.test(k)?' hot':'';
         return '<button type="button" class="kbig'+cls+'" data-go="'+esc(k)+'">'+esc(k)+'<small>'+(cnt?cnt+'개 메뉴':'준비 중')+'</small></button>';}).join('')+
         (askTake&&n.c['병음료']?'<label class="kbig ktake'+(takeout?' on':'')+'"><span><input type="checkbox" id="takeout"'+(takeout?' checked':'')+'>Take-out</span><small>주문완료 후 말씀해 주세요.</small></label>':'')+'</div>';
+      if(!kPath.length){v.innerHTML+='<div class="ksearch"><label for="kQ">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="kQ" placeholder="예) 아메리카노" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" id="kQx" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div>';
+        var q=v.querySelector('#kQ');q.value=kq;q.oninput=function(){kq=q.value;renderRes(v);};v.querySelector('#kQx').onclick=function(){kq='';q.value='';renderRes(v);q.focus();};renderRes(v);}
       v.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
       var tk=v.querySelector('#takeout');if(tk)tk.onchange=function(){takeout=tk.checked;tk.closest('.ktake').classList.toggle('on',takeout);};
     }
     bindList(v);syncAdd();
   }
+  /* 메뉴 검색 (대분류 화면) — 띄어쓰기·대소문자 무시, 이름에 포함되면 표시 */
+  var kq='';
+  function normQ(x){return String(x||'').replace(/\s+/g,'').toLowerCase();}
+  function renderRes(v){var box=v.querySelector('#kRes'),q=normQ(kq);v.querySelector('#kQx').hidden=!kq;
+    if(!q){box.innerHTML='';inList=false;syncAdd();return;}
+    var hit=menus.filter(function(m){return normQ(m.name).indexOf(q)>-1;});
+    box.innerHTML='<div class="kres-h">「<b>'+esc(kq.trim())+'</b>」 검색 결과 '+hit.length+'개</div>'+(hit.length?listHtml(hit,'',true):'<div class="kempty">찾는 메뉴가 없습니다. 위 분류에서 골라 주세요.</div>');
+    inList=hit.length>0;bindList(box);syncAdd();}
   function countItems(n){var c=n.items.length;n.k.forEach(function(k){c+=countItems(n.c[k]);});return c;}
-  function listHtml(items,label){
+  function listHtml(items,label,showPath){
     if(!items.length)return '<div class="kempty">'+esc(label)+' 메뉴는 준비 중입니다.</div>';
     return '<div class="klist">'+items.map(function(m){var n=pick[m.id]||0;
-      return '<div class="krow'+(m.sold_out?' out':'')+'" data-id="'+m.id+'"><div class="nm">'+(m.sort!=null?'<span class="no">No.'+m.sort+'</span>':'')+'<b>'+esc(dispName(m.name))+'</b><small>'+won(m.price)+'</small></div>'+
+      return '<div class="krow'+(m.sold_out?' out':'')+'" data-id="'+m.id+'"><div class="nm">'+(m.sort!=null?'<span class="no">No.'+m.sort+'</span>':'')+'<b>'+esc(dispName(m.name))+(showPath&&/\((ICE)\)\s*$/.test(m.name)?'<span class="tg ice">ICE</span>':showPath&&/\((HOT)\)\s*$/.test(m.name)?'<span class="tg hot">HOT</span>':'')+'</b>'+(showPath?'<span class="path">'+esc((m.category||'').split('>').join(' › '))+'</span>':'')+'<small>'+won(m.price)+'</small></div>'+
         (m.sold_out?'<span class="soldout">품절</span>':'<div class="qty'+(n?' on':'')+'"><button type="button" class="minus" aria-label="'+esc(dispName(m.name))+' 빼기"'+(n?'':' disabled')+'>−</button><span>'+n+'</span><button type="button" class="plus" aria-label="'+esc(dispName(m.name))+' 더하기">＋</button></div>')+'</div>';
     }).join('')+'</div>';
   }
@@ -493,7 +509,7 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
     var other=Object.keys(pick).filter(function(id){return !here[id];}).reduce(function(a,id){return a+pick[id]},0);
     $('#kPend').hidden=!other;$('#kPend').textContent='다른 분류에서 고른 메뉴 '+other+'개도 함께 담깁니다';
   }
-  function addPicks(){var t=0;Object.keys(pick).forEach(function(id){if(pick[id]>0&&menuById(id)){qty[id]=Math.min(99,(qty[id]||0)+pick[id]);t+=pick[id];}});pick={};if(!t)return;
+  function addPicks(){kq='';var t=0;Object.keys(pick).forEach(function(id){if(pick[id]>0&&menuById(id)){qty[id]=Math.min(99,(qty[id]||0)+pick[id]);t+=pick[id];}});pick={};if(!t)return;
     renderK();renderCart();toastK(t+'개를 담았습니다');}
   function toastK(m){var d=document.createElement('div');d.className='ktoast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},1100);}
   function syncCartH(){var h=$('#cart').hidden?0:$('#cart').offsetHeight;document.documentElement.style.setProperty('--cartH',h+'px');document.querySelector('.wrap').style.paddingBottom=(h+24)+'px';}
