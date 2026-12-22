@@ -217,7 +217,11 @@ body.ordering #menuBox>.step{display:none}
 #infoDone{margin-top:14px}
 body.ordering .top{flex-direction:row;align-items:center;gap:10px;padding:2px 4px 8px;margin-bottom:10px}
 body.ordering .top img{max-height:28px;max-width:38%;margin:0}body.ordering .top b{font-size:18px}body.ordering .top span{display:none}body.ordering .top img:not([hidden])~b{display:none}
-body.ordering #frm{padding-top:12px}body.ordering .kcrumb::before{display:none}.kgrid[hidden]{display:none}
+body.ordering #frm{padding-top:12px}
+/* 검색 결과가 길어도 마지막 메뉴가 담기 버튼·주문 내역에 가리지 않게 — 목록 끝에 여유 공간 + 글자 1단계 축소 */
+body.ordering #kView{padding-bottom:calc(var(--cartH,0px) + 110px)}
+body.ordering .krow .nm b{font-size:15.5px}body.ordering .krow .nm small{font-size:13.5px}body.ordering .krow{padding:10px 0}
+body.ordering .qty button{width:40px;height:40px;font-size:20px}body.ordering .kgrp .gn b{font-size:16px}body.ordering .kcrumb::before{display:none}.kgrid[hidden]{display:none}
 /* (4) 주문 내역 목록 높이: 주문 모드에서 화면 1/4까지, 넘치면 안에서 스크롤 */
 body.ordering .clist{max-height:24vh}
 /* (3) 검색 결과 ICE·HOT 한 줄 묶음 */
