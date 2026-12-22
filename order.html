@@ -216,7 +216,8 @@ body.ordering #menuBox>.step{display:none}
 .whobar button{border:1.5px solid var(--mist);background:#fff;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:700;color:var(--pine);cursor:pointer;white-space:nowrap;min-height:40px}
 #infoDone{margin-top:14px}
 body.ordering .top{flex-direction:row;align-items:center;gap:10px;padding:2px 4px 8px;margin-bottom:10px}
-body.ordering .top img{max-height:28px;max-width:38%;margin:0}body.ordering .top b{font-size:18px}body.ordering .top span{display:none}
+body.ordering .top img{max-height:28px;max-width:38%;margin:0}body.ordering .top b{font-size:18px}body.ordering .top span{display:none}body.ordering .top img:not([hidden])~b{display:none}
+body.ordering #frm{padding-top:12px}body.ordering .kcrumb::before{display:none}.kgrid[hidden]{display:none}
 /* (4) 주문 내역 목록 높이: 주문 모드에서 화면 1/4까지, 넘치면 안에서 스크롤 */
 body.ordering .clist{max-height:24vh}
 /* (3) 검색 결과 ICE·HOT 한 줄 묶음 */
@@ -444,7 +445,7 @@ body.ordering .clist{max-height:24vh}
   function setupKiosk(){
     kiosk=true;tree=buildTree();$('#menuList').hidden=true;$('#kioskBox').hidden=false;
     $('#kOpen').onclick=function(){var m=who();if(m){err.textContent=m;err.scrollIntoView({block:'center'});return;}err.textContent='';$('#kOpen').hidden=true;$('#kPanel').hidden=false;kPath=[];push({k:[]});renderK();$('#kPanel').scrollIntoView({block:'start',behavior:'smooth'});};
-    $('#kBack').onclick=function(){if(navD>0)history.back();else{kPath.pop();renderK();}};
+    $('#kBack').onclick=function(){if(NEWUX&&!kPath.length&&normQ(kq)){kq='';renderK();return;}if(navD>0)history.back();else{kPath.pop();renderK();}};
     $('#cTog').onclick=function(){cartOpen=!cartOpen;renderCart();};
     $('#cEdit').onclick=function(){editMode=!editMode;renderCart();};
     var clrT=null;$('#cClear').onclick=function(){var b=$('#cClear');
@@ -514,6 +515,7 @@ body.ordering .clist{max-height:24vh}
     }).join('')+'</div>';}
   function normQ(x){return String(x||'').replace(/\s+/g,'').toLowerCase();}
   function renderRes(v){var box=v.querySelector('#kRes'),q=normQ(kq);v.querySelector('#kQx').hidden=!kq;
+    if(NEWUX&&!kPath.length){var g=v.querySelector('.kgrid');if(g)g.hidden=!!q;$('#kBack').disabled=!q;$('#kPath').textContent=q?'메뉴 › 검색':'메뉴';}
     if(!q){box.innerHTML='';inList=false;syncAdd();return;}
     var hit=menus.filter(function(m){return normQ(m.name).indexOf(q)>-1;});
     box.innerHTML='<div class="kres-h">「<b>'+esc(kq.trim())+'</b>」 검색 결과 '+hit.length+'개</div>'+(hit.length?(NEWUX?grpHtml(hit):listHtml(hit,'',true)):'<div class="kempty">찾는 메뉴가 없습니다. 위 분류에서 골라 주세요.</div>');
