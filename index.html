@@ -111,6 +111,23 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 #pdf .sec{margin:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--pine)}
 #pdf .sign{margin-top:16px;display:flex;justify-content:flex-end}#pdf .sign table{border-collapse:collapse}
 #pdf .sign th,#pdf .sign td{border:1px solid #B9C7C1;width:64px;text-align:center;font-size:10px}#pdf .sign th{background:#EEF2F0;padding:3px}#pdf .sign td{height:38px}
+/* 관리자(manager, 보기 전용) — body.ro: 쓰기 버튼·입력 숨김 또는 잠금 */
+.rolebox{display:flex;gap:10px;margin:8px 0 12px;flex-wrap:wrap}.rolebox>div{flex:1;min-width:200px;border:1.5px solid var(--mist);border-radius:8px;padding:8px 12px;background:#fff;font-size:12.5px;color:var(--slate)}.rolebox b{display:block;font-size:14px;color:var(--pine);margin-bottom:2px}.rolebox small{display:block;color:var(--stamp);margin-top:2px}
+body.ro #uAdd,body.ro #uBody button,body.ro #rsAdd,body.ro #rsBulk,body.ro #rsBody button,body.ro #arCheck,body.ro #arDown,body.ro #arPurge,body.ro #arFrom,body.ro #arTo,body.ro #sBody button,body.ro #lBulk{display:none!important}
+body.ro #sBody input,body.ro #sBody select,body.ro #rsBody input{pointer-events:none;opacity:.6}
+body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-size:12.5px;margin-top:6px}
+/* 이용내역: 자동 새로고침 스위치 · 휴대폰 카드 보기 */
+.auto{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--slate);border:1px solid var(--mist);border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;white-space:nowrap}.auto input{accent-color:var(--pine);margin:0}.auto .dot{width:8px;height:8px;border-radius:50%;background:#C3CFDD;display:inline-block}.auto.on .dot{background:#1E7D4F}
+#lCards{display:none}
+.lcard{border:1px solid var(--mist);border-radius:8px;background:#fff;padding:10px 12px;margin-top:8px}.lcard.cancel{opacity:.6}
+.lcard .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.lcard .h b{font-size:15px}.lcard .h small{color:var(--steel);margin-left:auto}
+.lcard .m{margin:6px 0 4px;font-size:14px}.lcard .m .org{color:var(--steel);font-size:12.5px}
+.lcard .it{font-size:13px;color:#374151;margin:4px 0;line-height:1.5}
+.lcard .f{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px;flex-wrap:wrap}.lcard .f b{font-size:16px}.lcard .f .acts{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.lcard .d{display:none;margin-top:8px;border-top:1px dashed var(--mist);padding-top:8px;font-size:13px;color:#374151}.lcard.open .d{display:block}
+.lcard .d div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.lcard .d span:first-child{color:var(--steel);flex:none}.lcard .d span:last-child{text-align:right}
+.lcard .more{font-size:12.5px;color:var(--pine);font-weight:700;background:none;border:0;padding:4px 2px;cursor:pointer}
+@media (max-width:700px){#lTblWrap,#lBulk,#lAll{display:none!important}#lCards{display:block}}
 @media (max-width:700px){main{padding:12px}.card{padding:14px}.tbl{font-size:12px}.tbl th,.tbl td{padding:5px 4px}header .sub{display:none}.kpi div+div{border-left:0}}
 </style>
 </head>
@@ -145,7 +162,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 
 <!-- 이용내역 -->
 <section class="tab" id="tab-list"><div class="card">
-  <div class="row between"><h2 id="lTitle">이용내역</h2>
+  <div class="row between"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 id="lTitle" style="margin:0">이용내역</h2><label class="auto" id="lAutoWrap" title="「오늘」 조회 중일 때 60초마다 자동으로 다시 불러옵니다"><input type="checkbox" id="lAuto"> 자동 새로고침 <span class="dot"></span><small id="lAutoT"></small></label></div>
     <div class="row"><label class="f" id="lGrpWrap">대분류<select id="lGrp"><option value="">전체</option><option value="menu">F&amp;B</option><option value="goods">소매</option><option value="saejeongwon">새정원</option><option value="cruise">크루즈</option></select></label><label class="f" id="lStoreWrap">영업장<select id="lStore"><option value="">전체</option></select></label><label class="f" id="lPointWrap" hidden>층<select id="lPoint"><option value="">전체</option></select></label>
       <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option></select></label>
       <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
@@ -155,7 +172,8 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
   <div class="row between"><span class="hint" id="lCount"></span>
     <div class="row"><span id="lBulk" hidden><button class="btn sm" id="lBulkDone">선택 건 청구완료</button> <button class="btn sm" id="lBulkReopen">선택 건 접수로</button></span>
       <button class="btn" id="lFnd" hidden title="효정글로벌통일재단 제출용 재단이용대장(엑셀 양식)">⬇ 재단이용내역</button><button class="btn" id="lCsv">CSV</button><button class="btn primary" id="lPdf">⬇ 보고용 PDF</button></div></div>
-  <div style="overflow:auto;margin-top:8px"><table class="tbl" id="lTbl"><thead><tr><th class="adm"><input type="checkbox" id="lAll"></th><th>접수번호</th><th>일자</th><th>시각</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>실제 이용객<br>(소속)</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>청구처</th><th>상태</th><th>처리</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
+  <div id="lCards"></div>
+  <div style="overflow:auto;margin-top:8px" id="lTblWrap"><table class="tbl" id="lTbl"><thead><tr><th class="adm"><input type="checkbox" id="lAll"></th><th>접수번호</th><th>일자</th><th>시각</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>실제 이용객<br>(소속)</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>청구처</th><th>상태</th><th>처리</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
   <div class="hint" style="margin-top:6px">상태: 접수 → (가평크루즈는 금액 입력 시 금액확정) → 청구완료(관리자, 월말 청구 후) / 취소. 일반 영업장 담당자는 금액·내용을 수정할 수 없고, 가평크루즈 담당자는 금액을 입력합니다.</div>
 </div></section>
 
@@ -168,20 +186,21 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 
 <!-- 영업장 -->
 <section class="tab" id="tab-store"><div class="card">
-  <h2>영업장 관리</h2><div class="hint">할인율 = 외상(소속기관 청구) 비율. 0.5 = 본인부담 50%. 코드는 QR 주소에 쓰이므로 변경하지 않습니다. 같은 코드의 층별 영업장(효정카페·효정라운지카페)은 이름만 따로 쓰고 순서·접두·할인율은 공유합니다.</div>
+  <h2>영업장 관리</h2><div class="ro-note">관리자(보기 전용) — 영업장 설정 변경은 마스터만 할 수 있습니다.</div><div class="hint">할인율 = 외상(소속기관 청구) 비율. 0.5 = 본인부담 50%. 코드는 QR 주소에 쓰이므로 변경하지 않습니다. 같은 코드의 층별 영업장(효정카페·효정라운지카페)은 이름만 따로 쓰고 순서·접두·할인율은 공유합니다.</div>
   <div style="overflow:auto;margin-top:8px"><table class="tbl" id="sTbl"><thead><tr><th>순서</th><th>코드</th><th>영업장명</th><th>접수번호 접두</th><th>할인율</th><th>사용</th><th>저장</th></tr></thead><tbody id="sBody"></tbody></table></div>
 </div></section>
 
 <!-- 계정 -->
 <section class="tab" id="tab-users"><div class="card">
   <div class="row between"><h2>계정 관리</h2><button class="btn primary" id="uAdd">+ 계정 추가</button></div>
+  <div class="rolebox"><div><b>마스터</b>모든 페이지 보기·수정·삭제·계정 관리·시스템 설정</div><div><b>관리자</b>모든 페이지 보기, 이용현황·보고서(PDF·CSV·재단이용내역) 내려받기<small>수정·삭제·취소·청구완료·계정·메뉴·영업장·명단·보관 작업 불가</small></div><div><b>영업장 담당자</b>본인 영업장만 보기·삭제·보고서</div></div><div class="ro-note">관리자(보기 전용) — 계정 추가·수정은 마스터만 할 수 있습니다.</div>
   <div class="hint">관리자: 전체 영업장 조회·관리. 영업장 담당자: 본인 영업장 내역 조회·취소·PDF만.</div>
   <div style="overflow:auto;margin-top:8px"><table class="tbl" id="uTbl"><thead><tr><th>이메일</th><th>이름</th><th>역할</th><th>영업장</th><th>사용</th><th>최근 로그인</th><th>처리</th></tr></thead><tbody id="uBody"></tbody></table></div>
 </div></section>
 
 <!-- 보관 -->
 <section class="tab" id="tab-roster"><div class="card">
-  <div class="row between"><h2>임직원 명단</h2><div class="row"><label class="f">소속기관<select id="rsOrg"><option>효정글로벌통일재단</option><option>HJ천주천보수련원</option></select></label><button class="btn primary" id="rsAdd">+ 추가</button><button class="btn" id="rsBulk">여러 명 붙여넣기</button></div></div>
+  <div class="ro-note">관리자(보기 전용) — 명단 수정은 마스터만 할 수 있습니다.</div><div class="row between"><h2>임직원 명단</h2><div class="row"><label class="f">소속기관<select id="rsOrg"><option>효정글로벌통일재단</option><option>HJ천주천보수련원</option></select></label><button class="btn primary" id="rsAdd">+ 추가</button><button class="btn" id="rsBulk">여러 명 붙여넣기</button></div></div>
   <div class="hint">명단이 등록된 소속기관은 QR 등록 시 명함상 성명이 명단에 있을 때만 주문할 수 있습니다(띄어쓰기 무시). 명단이 한 명도 없는 소속기관은 확인 없이 주문됩니다. 「사용」을 끄면 그 사람은 주문할 수 없습니다.</div>
   <div class="row" style="margin-top:8px"><label class="f" style="flex:1">검색<input id="rsQ" placeholder="이름·부서"></label><span class="hint" id="rsCnt"></span></div>
   <div style="overflow:auto;margin-top:8px"><table class="tbl" id="rsTbl"><thead><tr><th>부서</th><th>성명</th><th>사용</th><th>처리</th></tr></thead><tbody id="rsBody"></tbody></table></div>
@@ -193,7 +212,7 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
   <div class="meter" id="aMeter"><i></i></div>
 </div>
 <div class="card">
-  <h2>과거 데이터 보관</h2>
+  <h2>과거 데이터 보관</h2><div class="ro-note">관리자(보기 전용) — 보관·삭제 작업은 마스터만 할 수 있습니다.</div>
   <div class="hint">순서: ① 기간 선택 → ② 엑셀 내려받기 → ③ 파일을 백업 폴더에 저장·열어서 확인 → ④ Supabase에서 삭제. 최근 90일 이내와 정산이 끝나지 않은(접수·금액확정) 건은 삭제할 수 없습니다.</div>
   <div class="row" style="margin-top:10px"><label class="f">시작<input type="date" id="arFrom"></label><label class="f">종료<input type="date" id="arTo"></label>
     <button class="btn" id="arCheck">건수 확인</button><button class="btn primary" id="arDown">② 엑셀 내려받기</button><button class="btn danger" id="arPurge" disabled>④ Supabase에서 삭제</button></div>
@@ -263,7 +282,10 @@ let toastT;function toast(m,bad){clearTimeout(toastT);let e=$('.toast');if(!e){e
 const dayKo=d=>['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()];
 
 let me=null,stores=[],storeMap={};
-const isAdmin=()=>me&&me.role==='admin';
+// 권한 3단계(2026-12-22): admin=마스터(모든 권한) / manager=관리자(모든 페이지 보기·보고서 내려받기, 수정·삭제 불가) / store=영업장 담당자
+const isMaster=()=>me&&me.role==='admin';const isManager=()=>me&&me.role==='manager';
+const isAdmin=()=>me&&(me.role==='admin'||me.role==='manager');   // 보기 범위(전체 영업장) — 쓰기 권한은 isMaster()
+const ROLE_NM={admin:'마스터',manager:'관리자',store:'영업장 담당자'};
 const myStore=()=>me&&me.store_id?storeMap[me.store_id]:null;
 
 /* ---------- 인증 ---------- */
@@ -279,9 +301,9 @@ async function boot(){
   me={...p,email:session.user.email,id:session.user.id};
   const {data:s}=await sb.from('stores').select('*').order('sort');stores=s||[];storeMap={};stores.forEach(x=>storeMap[x.id]=x);
   $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;
-  $('#meInfo').textContent=(isAdmin()?'관리자':(myStore()?.name||'영업장'))+' · '+me.name;
-  $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isAdmin());
-  if(isAdmin())checkGoogleFile();
+  $('#meInfo').textContent=isManager()?'관리자':((isMaster()?'마스터':(myStore()?.name||'영업장'))+' · '+me.name);document.body.classList.toggle('ro',isManager());
+  $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isMaster());if(isManager())$('#nav button[data-tab="qr"]').hidden=true;   // 관리자: QR 페이지(이미지 저장) 숨김
+  if(isMaster())checkGoogleFile();
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
   if(!isAdmin())$('#lGrpWrap').hidden=true;fillLStore();$('#lGrp').onchange=()=>{fillLStore();syncFnd();};   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
   syncPoint();$('#lStore').onchange=syncPoint;
@@ -344,18 +366,33 @@ const utLabel=u=>u==='MD'?'MD(굿즈샵)':u;
 const actOf=r=>{const m=/실제 이용객:\s*([^·]*)/.exec(r.note||'');if(!m)return{name:'',org:''};const t=m[1].trim();const k=t.endsWith(')')?t.lastIndexOf(' ('):-1;return k<0?{name:t,org:''}:{name:t.slice(0,k).trim(),org:t.slice(k+2,-1).trim()};};
 const itemsText=r=>r.use_type?[utLabel(r.use_type),r.voyage?r.voyage+'항차':'',r.pax?r.pax+'명':''].filter(Boolean).join(' · '):(r.order_items||[]).map(i=>`${i.menu_name}×${i.qty}`).join(', ');
 const amt=v=>v==null?'<span class="pill">미입력</span>':won(v);
-const canAmount=r=>r.status!=='청구완료'&&r.status!=='취소'&&isCruiseStore(r.store_id)&&(isAdmin()||me.store_id===r.store_id);
+const canAmount=r=>r.status!=='청구완료'&&r.status!=='취소'&&isCruiseStore(r.store_id)&&(isMaster()||me.store_id===r.store_id);
 function cruiseSelf(r,total,pax,ut){const st=storeMap[r.store_id]||{};if(ut==='크루즈 승선'&&st.self_pay_per_pax)return Math.min(total,st.self_pay_per_pax*Math.max(1,pax||1));return total-Math.round(total*Number(st.discount_rate||0.5));}
 function renderList(){const act=rows.filter(r=>r.status!=='취소');const s=k=>act.reduce((a,r)=>a+Number(r[k]||0),0);
   $('#lKpi').innerHTML=`<div><small>건수</small><b>${act.length}건</b></div><div><small>이용금액</small><b>${won(s('total_amount'))}원</b></div><div class="g"><small>본인부담</small><b>${won(s('self_pay'))}원</b></div><div class="a"><small>외상액</small><b>${won(s('credit_amt'))}원</b></div><div><small>취소</small><b>${rows.length-act.length}건</b></div>${act.some(r=>r.total_amount==null)?`<div class="a"><small>금액 미입력</small><b>${act.filter(r=>r.total_amount==null).length}건</b></div>`:''}`;
-  $('#lCount').textContent=rows.length+'건';$('#lBulk').hidden=!isAdmin();
-  $('#lBody').innerHTML=rows.map(r=>{const c=r.status==='취소';const items=esc(itemsText(r));
-    const act=[];if(canAmount(r))act.push(`<button class="btn sm primary" data-a="amount" data-id="${r.id}">${r.total_amount==null?'금액입력':'금액수정'}</button>`);if(r.status==='접수'||r.status==='금액확정')act.push(`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);
+  $('#lCount').textContent=rows.length+'건';$('#lBulk').hidden=!isMaster();
+  const actHtml=r=>{const c=r.status==='취소';const act=[];if(isManager())return act;   // 관리자(보기 전용): 처리 버튼 없음if(canAmount(r))act.push(`<button class="btn sm primary" data-a="amount" data-id="${r.id}">${r.total_amount==null?'금액입력':'금액수정'}</button>`);if(r.status==='접수'||r.status==='금액확정')act.push(`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);
     if(c)act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">복원</button>`);
-    if(isAdmin()){if((r.status==='접수'||r.status==='금액확정')&&r.total_amount!=null)act.push(`<button class="btn sm" data-a="done" data-id="${r.id}">청구완료</button>`);if(r.status==='청구완료')act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">접수로</button>`);if(!r.use_type)act.push(`<button class="btn sm" data-a="edit" data-id="${r.id}">수정</button>`);act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);}
-    else if(r.status!=='청구완료'&&me.store_id===r.store_id)act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);
-    return `<tr class="${c?'cancel':''}"><td class="adm" ${isAdmin()?'':'hidden'}><input type="checkbox" class="lck" value="${r.id}"></td><td>${esc(r.receipt_no)}</td><td>${r.order_date}</td><td>${fmtT(r.submitted_at)}</td><td>${esc(sName(r))}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td style="white-space:nowrap;text-align:center">${(a=>a.name?esc(a.name)+(a.org?'<br><small>('+esc(a.org)+')</small>':''):'')(actOf(r))}</td><td class="items">${items}</td><td class="r strike">${amt(r.total_amount)}</td><td class="r strike">${amt(r.self_pay)}</td><td class="r strike">${amt(r.credit_amt)}</td><td>${esc(r.credit_org||'')}</td><td><span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span></td><td style="white-space:nowrap">${act.join(' ')}</td></tr>`;}).join('')||'<tr><td colspan="16" class="hint">기간 내 내역 없음</td></tr>';
-  $('#lFoot').innerHTML=rows.length?`<tr class="tot"><td colspan="${isAdmin()?10:9}" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td colspan="3"></td></tr>`:'';}
+    if(isMaster()){if((r.status==='접수'||r.status==='금액확정')&&r.total_amount!=null)act.push(`<button class="btn sm" data-a="done" data-id="${r.id}">청구완료</button>`);if(r.status==='청구완료')act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">접수로</button>`);if(!r.use_type)act.push(`<button class="btn sm" data-a="edit" data-id="${r.id}">수정</button>`);act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);}
+    else if(r.status!=='청구완료'&&me.store_id===r.store_id)act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);return act;};
+  $('#lBody').innerHTML=rows.map(r=>{const c=r.status==='취소';const items=esc(itemsText(r));const act=actHtml(r);
+    return `<tr class="${c?'cancel':''}"><td class="adm" ${isMaster()?'':'hidden'}><input type="checkbox" class="lck" value="${r.id}"></td><td>${esc(r.receipt_no)}</td><td>${r.order_date}</td><td>${fmtT(r.submitted_at)}</td><td>${esc(sName(r))}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td style="white-space:nowrap;text-align:center">${(a=>a.name?esc(a.name)+(a.org?'<br><small>('+esc(a.org)+')</small>':''):'')(actOf(r))}</td><td class="items">${items}</td><td class="r strike">${amt(r.total_amount)}</td><td class="r strike">${amt(r.self_pay)}</td><td class="r strike">${amt(r.credit_amt)}</td><td>${esc(r.credit_org||'')}</td><td><span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span></td><td style="white-space:nowrap">${act.join(' ')}</td></tr>`;}).join('')||'<tr><td colspan="16" class="hint">기간 내 내역 없음</td></tr>';
+  $('#lFoot').innerHTML=rows.length?`<tr class="tot"><td colspan="${isAdmin()?10:9}" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td colspan="3"></td></tr>`:'';
+  // 휴대폰 카드 보기(700px 이하) — 같은 rows·같은 처리 버튼
+  const openIds=new Set([...$$('#lCards .lcard.open')].map(e=>+e.dataset.id));
+  $('#lCards').innerHTML=rows.length?rows.map(r=>{const c=r.status==='취소';const a=actOf(r);const pill=`<span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span>`;
+    return `<div class="lcard${c?' cancel':''}${openIds.has(r.id)?' open':''}" data-id="${r.id}"><div class="h"><b>${esc(r.receipt_no)}</b><small>${r.order_date.slice(5)} ${fmtT(r.submitted_at)}</small>${pill}</div>
+<div class="m"><b>${esc(r.staff_name)}</b> (${esc(r.relation)})${isAdmin()?' · '+esc(sName(r)):''}<div class="org">${esc(r.org_name)}</div></div><div class="it">${esc(itemsText(r))}</div>
+<div class="f"><b class="strike">${amt(r.total_amount)}</b><span class="acts"><button type="button" class="more" data-more="${r.id}">${openIds.has(r.id)?'접기 ▲':'상세 ▼'}</button>${actHtml(r).join('')}</span></div>
+<div class="d"><div><span>본인부담</span><span>${amt(r.self_pay)}</span></div><div><span>외상액(청구)</span><span>${amt(r.credit_amt)}${r.credit_org?' · '+esc(r.credit_org):''}</span></div>${a.name?`<div><span>실제 이용객</span><span>${esc(a.name)}${a.org?' ('+esc(a.org)+')':''}</span></div>`:''}${r.takeout?'<div><span>포장</span><span>테이크아웃</span></div>':''}${r.use_type?`<div><span>이용구분</span><span>${esc(utLabel(r.use_type))}${r.voyage?' · '+r.voyage+'항차 '+r.pax+'명':''}</span></div>`:''}${c&&r.cancelled_by?`<div><span>취소</span><span>${esc(r.cancelled_by)}</span></div>`:''}</div></div>`;}).join('')+`<div class="hint" style="margin-top:8px">합계(취소 제외) ${won(s('total_amount'))}원 · 외상 ${won(s('credit_amt'))}원</div>`:'<div class="hint" style="margin-top:10px">조회 결과가 없습니다.</div>';}
+$('#lCards').onclick=e=>{const m=e.target.closest('button[data-more]');if(m){const c=m.closest('.lcard');c.classList.toggle('open');m.textContent=c.classList.contains('open')?'접기 ▲':'상세 ▼';return;}const b=e.target.closest('button[data-a]');if(b)$('#lBody').onclick(e);};
+// 자동 새로고침: 「오늘」 조회 중일 때만 60초마다
+let lAutoT=null;function lIsToday(){const t=today();return $('#lFrom').value===t&&$('#lTo').value===t;}
+function lAutoTick(){if(!$('#lAuto').checked||!$('#tab-list').classList.contains('on')||!lIsToday()||document.hidden)return;const y=window.scrollY;loadList().then(()=>{window.scrollTo(0,y);$('#lAutoT').textContent=new Date().toTimeString().slice(0,8)+' 갱신';});}
+function lAutoSync(){const on=$('#lAuto').checked&&lIsToday();$('#lAutoWrap').classList.toggle('on',on);clearInterval(lAutoT);lAutoT=null;if(on){lAutoT=setInterval(lAutoTick,60000);$('#lAutoT').textContent='60초마다';}else{$('#lAutoT').textContent=$('#lAuto').checked?'오늘만 가능':'';}}
+$('#lAuto').onchange=()=>{if($('#lAuto').checked&&!lIsToday()){const [a,c]=range('day');$('#lFrom').value=a;$('#lTo').value=c;loadList();}lAutoSync();};
+$('#lFrom').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});$('#lTo').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});
+$$('[data-lq]').forEach(b=>b.addEventListener('click',()=>setTimeout(lAutoSync,0)));
 $('#lAll').onchange=e=>$$('.lck').forEach(c=>c.checked=e.target.checked);
 $('#lBody').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.dataset.id,a=b.dataset.a,r=rows.find(x=>x.id===id);
   try{
@@ -452,12 +489,12 @@ $('#mStore').onchange=loadMenu;let menus=[];
 function mStoreId(){return isAdmin()?+String($('#mStore').value).split('|')[0]:me.store_id;}
 function mPoint(){return isAdmin()?(String($('#mStore').value).split('|')[1]||null):null;}
 function mTitle(){return mPoint()?pLabel(mStoreId(),mPoint()):(storeMap[mStoreId()]?.name||'');}
-async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent=isGoodsStore(sid)?`${storeMap[sid]?.name||'이 영업장'}은 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(${useTypesOf(sid).join('·')})만 고르고, 금액은 [이용내역]에서 직원이 POS 기준으로 입력합니다.`:'가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·MD·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isAdmin();$('#mHint').textContent=isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
+async function loadMenu(){const sid=mStoreId();if(isCruiseStore(sid)){$('#mHint').textContent=isGoodsStore(sid)?`${storeMap[sid]?.name||'이 영업장'}은 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(${useTypesOf(sid).join('·')})만 고르고, 금액은 [이용내역]에서 직원이 POS 기준으로 입력합니다.`:'가평크루즈는 메뉴 없이 운영합니다. 고객은 QR에서 이용구분(크루즈 승선·MD·선내매점)만 고르고, 금액은 [이용내역]에서 직원이 입력합니다.';$('#mBody').innerHTML='';$('#mAdd').hidden=true;return;}$('#mAdd').hidden=!isMaster();$('#mHint').textContent=isManager()?'관리자(보기 전용) — 메뉴 수정은 마스터만 할 수 있습니다.':isAdmin()?'메뉴·가격·분류를 등록하세요. 키오스크형 메뉴는 분류를 「음료>ICE>커피」처럼 > 로 나눠 적고, 순서 번호가 상품번호로 표시됩니다. QR 폼에는 "사용" 메뉴만 표시되며, 품절은 선택 불가로 표시됩니다.':'품절 여부만 변경할 수 있습니다. 메뉴·가격 변경은 관리자에게 요청하세요.';
   const {data,error}=await sb.from('menus').select('*').eq('store_id',sid).order('sort').order('id');if(error){toast(error.message,true);return;}menus=data||[];const mp=mPoint();if(mp)menus=menus.filter(m=>!m.point||m.point===mp);   // 선택한 층 + 공통 메뉴만
   const hasPt=storePoints(sid).length>0;$('#mTbl').classList.toggle('nopt',!hasPt);
   $('#mBody').innerHTML=menus.map(m=>`<tr><td>${m.sort}</td><td>${esc(m.category||'')}</td><td class="ptc">${m.point?esc(pLabel(m.store_id,m.point)):'공통'}</td><td class="l">${esc(m.name)}</td><td class="r">${won(m.price)}</td>
-    <td><input type="checkbox" data-m="sold_out" data-id="${m.id}" ${m.sold_out?'checked':''}></td><td><input type="checkbox" data-m="active" data-id="${m.id}" ${m.active?'checked':''} ${isAdmin()?'':'disabled'}></td>
-    <td class="adm" ${isAdmin()?'':'hidden'}><button class="btn sm" data-me="${m.id}">수정</button> <button class="btn sm danger" data-md="${m.id}">삭제</button></td></tr>`).join('')||'<tr><td colspan="8" class="hint">등록된 메뉴가 없습니다.</td></tr>';}
+    <td><input type="checkbox" data-m="sold_out" data-id="${m.id}" ${m.sold_out?'checked':''} ${isManager()?'disabled':''}></td><td><input type="checkbox" data-m="active" data-id="${m.id}" ${m.active?'checked':''} ${isMaster()?'':'disabled'}></td>
+    <td class="adm" ${isMaster()?'':'hidden'}><button class="btn sm" data-me="${m.id}">수정</button> <button class="btn sm danger" data-md="${m.id}">삭제</button></td></tr>`).join('')||'<tr><td colspan="8" class="hint">등록된 메뉴가 없습니다.</td></tr>';}
 $('#mBody').onchange=async e=>{const c=e.target;if(!c.dataset.m)return;const {error}=await sb.from('menus').update({[c.dataset.m]:c.checked}).eq('id',+c.dataset.id);if(error){toast(error.message,true);c.checked=!c.checked;}else toast('저장');};
 $('#mBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.md){if(!confirm('이 메뉴를 삭제할까요? (과거 주문 내역은 유지됩니다)'))return;const {error}=await sb.from('menus').delete().eq('id',+b.dataset.md);if(error)toast(error.message,true);else loadMenu();}
@@ -484,7 +521,7 @@ $('#sBody').onclick=async e=>{const b=e.target.closest('[data-save]');if(!b)retu
 /* ---------- 계정 (관리자) ---------- */
 let users=[];
 async function loadUsers(){try{users=(await fn('계정목록',{})).users;}catch(e){toast(e.message,true);return;}
-  $('#uBody').innerHTML=users.map(u=>`<tr><td class="l">${esc(u.email)}</td><td>${esc(u.name||'')}</td><td>${u.role==='admin'?'관리자':u.role==='store'?'영업장':'<span class="err">미설정</span>'}</td><td>${esc(storeMap[u.store_id]?.name||'')}</td><td>${u.active?'O':'X'}</td><td>${u.last_sign_in_at?u.last_sign_in_at.slice(0,16).replace('T',' '):'-'}</td>
+  $('#uBody').innerHTML=users.map(u=>`<tr><td class="l">${esc(u.email)}</td><td>${esc(u.name||'')}</td><td>${ROLE_NM[u.role]||'<span class="err">미설정</span>'}</td><td>${esc(storeMap[u.store_id]?.name||'')}</td><td>${u.active?'O':'X'}</td><td>${u.last_sign_in_at?u.last_sign_in_at.slice(0,16).replace('T',' '):'-'}</td>
     <td style="white-space:nowrap"><button class="btn sm" data-ue="${u.id}">수정</button> <button class="btn sm" data-up="${u.id}">비밀번호</button> ${u.id!==me.id?`<button class="btn sm danger" data-ud="${u.id}">삭제</button>`:''}</td></tr>`).join('');}
 $('#uAdd').onclick=()=>userForm(null);
 $('#uBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=users.find(x=>x.id===(b.dataset.ue||b.dataset.up||b.dataset.ud));
@@ -496,7 +533,8 @@ function userForm(u){modal(`<h2>${u?'계정 수정':'계정 추가'}</h2>
   <label class="f">이메일(로그인 ID)<input id="uEmail" type="email" value="${esc(u?.email||'')}" ${u?'disabled':''}></label>
   ${u?'':'<label class="f">초기 비밀번호 (8자 이상)<input id="uPw" type="text" autocomplete="new-password"></label>'}
   <label class="f">이름(표시용)<input id="uName" value="${esc(u?.name||'')}" placeholder="예) 마리나카페 담당"></label>
-  <label class="f">역할<select id="uRole"><option value="store" ${u?.role!=='admin'?'selected':''}>영업장 담당자</option><option value="admin" ${u?.role==='admin'?'selected':''}>관리자</option></select></label>
+  <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>관리자</option><option value="admin" ${u?.role==='admin'?'selected':''}>마스터</option></select></label>
+  <div class="hint" style="margin:-4px 0 8px">마스터: 모든 권한 / 관리자: 모든 페이지·보고서 보기만(수정·삭제 불가) / 영업장 담당자: 본인 영업장만</div>
   <label class="f">영업장 (영업장 담당자일 때)<select id="uStore"><option value="">선택</option>${stores.map(s=>`<option value="${s.id}" ${u?.store_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${u?`<label class="f">사용<select id="uActive"><option value="1" ${u.active?'selected':''}>사용</option><option value="0" ${!u.active?'selected':''}>중지</option></select></label>`:''}
   <div class="err" id="uErr"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="uSave">저장</button></div>`);
