@@ -227,7 +227,8 @@ body.ordering #frm{padding-top:12px}
 html:has(body.ordering:not(.kfitfail)),body.ordering:not(.kfitfail){overflow:hidden;overscroll-behavior:none}body.ordering .kadd{padding:8px 12px}body.ordering #kAdd{min-height:46px}body.ordering #kView{padding-bottom:8px}body.ordering .kadd{position:static}body.ordering #kioskBox .hint{font-size:12.5px;margin-top:6px;line-height:1.4}body.ordering #kioskBox .hint .h2{display:none}
 /* 키보드가 떠 있을 때(검색 입력 중): 로고·주문자·안내 숨기고 검색 결과에 공간을 몰아줌 */
 /* 검색 전용 화면(오버레이): 메뉴판 위에 따로 떠서 뒤 화면은 전혀 움직이지 않음. 높이는 키보드를 뺀 보이는 영역 */
-.ksheet{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;z-index:30;display:flex;flex-direction:column;max-width:480px;left:50%;transform:translateX(-50%)}
+.ksheet{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;z-index:30;max-width:480px;left:50%;transform:translateX(-50%);overflow:hidden}   /* 흰 배경은 화면 전체(키보드 뒤까지) 덮음 */
+.ksheet .ksin{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;background:#fff}   /* 내용은 키보드 뺀 보이는 영역(visualViewport)에 맞춤 */
 .ksheet .ksh{display:flex;align-items:center;gap:10px;background:var(--pine);color:#fff;padding:8px 10px;min-height:52px;flex:none}
 .ksheet .ksh button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:40px;flex:none}
 .ksheet .ksh span{font-weight:800;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -356,7 +357,7 @@ body.ordering .clist{max-height:24vh}
   <button class="btn" id="btnPay" type="button" disabled>결제</button>
 </div></div>
 
-<div class="ksheet" id="kSheet" hidden role="dialog" aria-label="메뉴 검색"><div class="ksh"><button type="button" id="ksClose">‹ 닫기</button><span id="ksTitle">메뉴 검색</span></div><div class="ksearch"><label for="kQ">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="kQ" placeholder="예) 아메리카노" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search"><button type="button" class="clr" id="kQx" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div><div class="kadd"><span class="pend" id="ksPend" hidden></span><button type="button" class="btn" id="ksAdd" disabled>담기</button></div></div>
+<div class="ksheet" id="kSheet" hidden role="dialog" aria-label="메뉴 검색"><div class="ksin" id="kSin"><div class="ksh"><button type="button" id="ksClose">‹ 닫기</button><span id="ksTitle">메뉴 검색</span></div><div class="ksearch"><label for="kQ">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="kQ" placeholder="예) 아메리카노" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search"><button type="button" class="clr" id="kQx" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div><div class="kadd"><span class="pend" id="ksPend" hidden></span><button type="button" class="btn" id="ksAdd" disabled>담기</button></div></div></div>
 <div class="cart closed" id="cart" hidden><div class="in">
   <div class="chead"><button type="button" class="ctog" id="cTog" aria-expanded="false" aria-controls="cList"><b>주문 내역</b><span id="cCnt" aria-live="polite">0개</span><i id="cTogT">펼치기 ▲</i></button><button type="button" id="cClear" class="clr">전체 취소</button><button type="button" id="cEdit" disabled>수정</button></div>
   <div class="clist" id="cList"></div>
@@ -509,7 +510,7 @@ body.ordering .clist{max-height:24vh}
   function openSearch(){ksrch=true;kq='';var sc=searchScope();$('#ksTitle').textContent=sc.lab?'「'+sc.lab+'」 안에서 검색':'메뉴 검색';$('#kQ').placeholder=sc.lab?sc.lab+' 안에서 검색':'예) 아메리카노';$('#kQ').value='';
     $('#kSheet').hidden=false;$('#kSrch').classList.add('on');$('#kSrch').setAttribute('aria-pressed','true');fitS();renderRes($('#kSheet'));setTimeout(function(){$('#kQ').focus();},50);}
   function closeSearch(){ksrch=false;kq='';if(!SHEETUX){renderK();return;}$('#kQ').blur();$('#kSheet').hidden=true;$('#kSrch').classList.remove('on');$('#kSrch').setAttribute('aria-pressed','false');renderK();}
-  function fitS(){var sh=$('#kSheet');if(!sh||sh.hidden)return;var vv=window.visualViewport;if(vv){sh.style.top=Math.round(vv.offsetTop)+'px';sh.style.height=Math.round(vv.height)+'px';}else{sh.style.top='0';sh.style.height='100%';}}
+  function fitS(){var sh=$('#kSheet'),inn=$('#kSin');if(!sh||sh.hidden)return;var vv=window.visualViewport;if(vv){inn.style.top=Math.round(vv.offsetTop)+'px';inn.style.height=Math.round(vv.height)+'px';}else{inn.style.top='0';inn.style.height='100%';}}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',fitS);window.visualViewport.addEventListener('scroll',fitS);}
   function go(k){if(ksrch)closeSearch();kPath.push(k);push({k:kPath.slice()});renderK();if(!document.body.classList.contains('ordering'))$('#kPanel').scrollIntoView({block:'start'});}
   function renderK(){
