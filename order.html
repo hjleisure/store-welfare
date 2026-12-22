@@ -223,6 +223,8 @@ body.ordering #frm{padding-top:12px}
 /* 검색 결과가 길어도 마지막 메뉴가 담기 버튼·주문 내역에 가리지 않게 — 목록 끝에 여유 공간 + 글자 1단계 축소 */
 /* 주문 모드: 페이지 전체는 고정(스크롤 없음), 메뉴 목록만 패널 안에서 스크롤 — 화면 높이에 맞춰 자동 조절(fitK) */
 html:has(body.ordering:not(.kfitfail)),body.ordering:not(.kfitfail){overflow:hidden;overscroll-behavior:none}body.ordering .kadd{padding:8px 12px}body.ordering #kAdd{min-height:46px}body.ordering #kView{padding-bottom:8px}body.ordering .kadd{position:static}body.ordering #kioskBox .hint{font-size:12.5px;margin-top:6px;line-height:1.4}body.ordering #kioskBox .hint .h2{display:none}
+/* 키보드가 떠 있을 때(검색 입력 중): 로고·주문자·안내 숨기고 검색 결과에 공간을 몰아줌 */
+body.ordering.kbd .top,body.ordering.kbd #whoBar,body.ordering.kbd #kioskBox .hint,body.ordering.kbd #cart{display:none!important}body.ordering.kbd .wrap{padding-top:4px}body.ordering.kbd #frm{padding-top:6px!important}
 body.ordering .wrap{padding-top:10px}body.ordering .top{margin-bottom:8px;padding-bottom:6px}body.ordering #frm{padding-top:10px!important;padding-bottom:10px}body.ordering #err:empty{display:none}
 body.ordering .whobar{padding:6px 10px;margin-bottom:8px}body.ordering .whobar .t{display:flex;align-items:baseline;gap:6px}body.ordering .whobar small{flex:none}body.ordering .whobar b{min-width:0}body.ordering .whobar button{min-height:36px;padding:6px 10px}
 body.ordering .ksearch.top1{padding:10px 12px 2px}body.ordering .ksearch.top1 label{display:none}body.ordering .ksearch input{min-height:44px;padding-top:10px;padding-bottom:10px;font-size:16px}
@@ -372,6 +374,7 @@ body.ordering .clist{max-height:24vh}
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
   var takeout=false;
+  var KBDUX=code==='marina';   // 키보드 중 로고·주문자·주문 내역 숨김 — 마리나 카페 먼저(12-22)
   var NEWUX=true;   // 주문 모드·검색 상단·ICE/HOT 묶음 — 메뉴판형(F&B) 영업장 전체 적용(12-22, 마리나 선적용 후 확대)
   var askAct=code==='marina'||code==='hyojeong-cafe'||code==='hyojeongyeon';   // 본인이 아닐 때 실제 이용객 이름·소속 받기 — 마리나 카페, 효정카페·효정라운지카페(1·3층), 효정연 (수선화 보류)
   function needAct(){var r=val('rel');return askAct&&!!r&&r!=='본인';}
@@ -576,7 +579,8 @@ body.ordering .clist{max-height:24vh}
   function syncCartH(){var h=$('#cart').hidden?0:$('#cart').offsetHeight;document.documentElement.style.setProperty('--cartH',h+'px');document.querySelector('.wrap').style.paddingBottom=(h+(document.body.classList.contains('ordering')?8:24))+'px';fitK();}
   var fitRaf=0;function fitK(){if(fitRaf)return;fitRaf=requestAnimationFrame(function(){fitRaf=0;var v=$('#kView');if(!v)return;
     if(!NEWUX||!document.body.classList.contains('ordering')||$('#kPanel').hidden){v.style.height='';v.style.maxHeight='';document.body.classList.remove('kfitfail');return;}
-    var vv=window.visualViewport,H=vv?Math.round(vv.height):window.innerHeight,kb=vv&&vv.height<window.innerHeight-120;   // 키보드가 떠 있으면 보이는 높이 기준
+    var vv=window.visualViewport,H=vv?Math.round(vv.height):window.innerHeight,kb=!!(vv&&vv.height<window.innerHeight-120)||document.body.classList.contains('kbdtest');   // 키보드가 떠 있으면 보이는 높이 기준
+    document.body.classList.toggle('kbd',kb&&KBDUX);
     if(!kb)window.scrollTo(0,0);v.style.maxHeight='none';v.style.height=Math.max(120,H-v.getBoundingClientRect().top+(kb?vv.offsetTop:0))+'px';
     for(var i=0;i<2;i++){var over=document.documentElement.scrollHeight-H;if(over!==0)v.style.height=Math.max(120,v.offsetHeight-over)+'px';}
     document.body.classList.toggle('kfitfail',!kb&&document.documentElement.scrollHeight>H+1);if(!kb)window.scrollTo(0,0);});}
