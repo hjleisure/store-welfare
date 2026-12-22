@@ -146,9 +146,9 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 <!-- 이용내역 -->
 <section class="tab" id="tab-list"><div class="card">
   <div class="row between"><h2 id="lTitle">이용내역</h2>
-    <div class="row"><label class="f" id="lStoreWrap">영업장<select id="lStore"><option value="">전체</option></select></label><label class="f" id="lPointWrap" hidden>층<select id="lPoint"><option value="">전체</option></select></label>
-      <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
+    <div class="row"><label class="f" id="lGrpWrap">대분류<select id="lGrp"><option value="">전체</option><option value="menu">F&amp;B</option><option value="goods">소매</option><option value="saejeongwon">새정원</option><option value="cruise">크루즈</option></select></label><label class="f" id="lStoreWrap">영업장<select id="lStore"><option value="">전체</option></select></label><label class="f" id="lPointWrap" hidden>층<select id="lPoint"><option value="">전체</option></select></label>
       <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option></select></label>
+      <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
       <label class="f">상태<select id="lStatus"><option value="">전체</option><option>접수</option><option>금액확정</option><option>청구완료</option><option>취소</option></select></label>
       <button class="btn sm" data-lq="day">오늘</button><button class="btn sm" data-lq="month">이번 달</button><button class="btn primary" id="lLoad">조회</button></div></div>
   <div class="kpi" id="lKpi"></div>
@@ -283,7 +283,7 @@ async function boot(){
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isAdmin());
   if(isAdmin())checkGoogleFile();
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
-  const sel=$('#lStore');sel.innerHTML='<option value="">전체</option>';stores.forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>sel.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(pLabel(s.id,p))}</option>`));else sel.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
+  if(!isAdmin())$('#lGrpWrap').hidden=true;fillLStore();$('#lGrp').onchange=()=>{fillLStore();syncFnd();};   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
   syncPoint();$('#lStore').onchange=syncPoint;
   const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(pLabel(s.id,p))}</option>`));else ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페 1층/3층'으로 나눠 표시
   const [a,b]=range('month');$('#dFrom').value=a;$('#dTo').value=b;$('#lFrom').value=a;$('#lTo').value=b;
@@ -323,15 +323,20 @@ function applyOrg(){lOrg=$('#lOrgSel').value;rows=lOrg?allRows.filter(r=>orgKey(
 $('#lOrgSel').onchange=applyOrg;
 async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
   let q=sb.from('orders').select('*,order_items(menu_name,qty,unit_price,amount)').gte('order_date',from).lte('order_date',to).order('order_date').order('id');
-  const [lsid,lpt]=String($('#lStore').value||'').split('|');if(isAdmin()&&lsid)q=q.eq('store_id',lsid);if(isAdmin()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
+  const [lsid,lpt]=String($('#lStore').value||'').split('|');const lgrp=isAdmin()?$('#lGrp').value:'';if(isAdmin()&&lsid)q=q.eq('store_id',lsid);else if(lgrp)q=q.in('store_id',stores.filter(s=>grpOf(s)===lgrp).map(s=>s.id).concat([-1]));if(isAdmin()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
   const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}allRows=data||[];
-  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):'전체 영업장')+' 이용내역';}applyOrg();}
+  {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):(lgrp?GRP_NM[lgrp]+' 전체':'전체 영업장'))+' 이용내역';}applyOrg();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
 const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
 const pLabel=(sid,p)=>{const st=storeMap[sid]||{};const l=st.point_labels&&st.point_labels[p];return l||((st.name||sid)+(p?' '+p:''));};   // 층(POS)별 표시명: point_labels 있으면 그 이름(효정라운지카페), 없으면 '영업장 1층'
 const sName=r=>r.point?pLabel(r.store_id,r.point):(storeMap[r.store_id]?.name||r.store_id);
 const storePoints=id=>(storeMap[id]?.points)||[];
+const GRP_NM={menu:'F&B',goods:'소매',saejeongwon:'새정원',cruise:'크루즈'};   // 대분류 = stores.kind (menu=F&B, goods=소매, cruise=크루즈), 새정원 매표소(code saejeongwon)만 따로 '새정원'
+const grpOf=s=>s.code==='saejeongwon'?'saejeongwon':s.kind;
+function fillLStore(){const g=$('#lGrp').value,sel=$('#lStore'),cur=sel.value;sel.innerHTML=`<option value="">${g?esc(GRP_NM[g])+' 전체':'전체'}</option>`;
+  stores.filter(s=>!g||grpOf(s)===g).forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>sel.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(pLabel(s.id,p))}</option>`));else sel.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;}
 function syncPoint(){const sid=isAdmin()?null:me.store_id;const pts=sid?storePoints(+sid):[];   // 관리자는 영업장 목록에 층이 포함되므로 층 필터 숨김
   $('#lPointWrap').hidden=!pts.length;$('#lPoint').innerHTML='<option value="">전체</option>'+pts.map(p=>`<option value="${esc(p)}">${esc(pLabel(+sid,p))}</option>`).join('');}
 const utLabel=u=>u==='MD'?'MD(굿즈샵)':u;
