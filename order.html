@@ -382,7 +382,7 @@ body.ordering .clist{max-height:24vh}
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
   var takeout=false;
-  var SHEETUX=code==='marina';   // 검색을 별도 화면(오버레이)으로 — 마리나 카페 먼저(12-22). 다른 영업장은 메뉴 박스 안 검색창
+  var SHEETUX=true;   // 검색을 별도 화면(오버레이)으로 — F&B 전체(12-22, 마리나 선적용 후 확대)
   var NEWUX=true;   // 주문 모드·검색 상단·ICE/HOT 묶음 — 메뉴판형(F&B) 영업장 전체 적용(12-22, 마리나 선적용 후 확대)
   var askAct=code==='marina'||code==='hyojeong-cafe'||code==='hyojeongyeon';   // 본인이 아닐 때 실제 이용객 이름·소속 받기 — 마리나 카페, 효정카페·효정라운지카페(1·3층), 효정연 (수선화 보류)
   function needAct(){var r=val('rel');return askAct&&!!r&&r!=='본인';}
