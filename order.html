@@ -581,9 +581,14 @@ body.ordering .clist{max-height:24vh}
     if(!NEWUX||!document.body.classList.contains('ordering')||$('#kPanel').hidden){v.style.height='';v.style.maxHeight='';document.body.classList.remove('kfitfail');return;}
     var vv=window.visualViewport,H=vv?Math.round(vv.height):window.innerHeight,kb=!!(vv&&vv.height<window.innerHeight-120)||document.body.classList.contains('kbdtest');   // 키보드가 떠 있으면 보이는 높이 기준
     document.body.classList.toggle('kbd',kb&&KBDUX);
-    if(!kb)window.scrollTo(0,0);v.style.maxHeight='none';v.style.height=Math.max(120,H-v.getBoundingClientRect().top+(kb?vv.offsetTop:0))+'px';
+    v.style.maxHeight='none';
+    if(kb){   // 키보드 중: 보이는 영역 아래끝(vv.offsetTop+vv.height)까지 목록을 채움 — 담기 바 등 목록 아래 요소 높이는 뺌
+      var ot=vv?vv.offsetTop:0,r=v.getBoundingClientRect(),pb=$('#kPanel').getBoundingClientRect().bottom,extra=pb-r.bottom;
+      v.style.height=Math.max(100,(ot+H)-r.top-extra-10)+'px';document.body.classList.remove('kfitfail');return;}
+    window.scrollTo(0,0);v.style.height=Math.max(120,H-v.getBoundingClientRect().top)+'px';
     for(var i=0;i<2;i++){var over=document.documentElement.scrollHeight-H;if(over!==0)v.style.height=Math.max(120,v.offsetHeight-over)+'px';}
-    document.body.classList.toggle('kfitfail',!kb&&document.documentElement.scrollHeight>H+1);if(!kb)window.scrollTo(0,0);});}
+    document.body.classList.toggle('kfitfail',document.documentElement.scrollHeight>H+1);window.scrollTo(0,0);});}
+  if(window.visualViewport){window.visualViewport.addEventListener('scroll',function(){if(document.body.classList.contains('kbd'))fitK();});}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){syncCartH();});}
   function renderCart(){
     var it=items(),cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate),self=amt-credit;
