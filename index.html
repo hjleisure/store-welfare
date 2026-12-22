@@ -112,7 +112,8 @@ h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
 #pdf .sign{margin-top:16px;display:flex;justify-content:flex-end}#pdf .sign table{border-collapse:collapse}
 #pdf .sign th,#pdf .sign td{border:1px solid #B9C7C1;width:64px;text-align:center;font-size:10px}#pdf .sign th{background:#EEF2F0;padding:3px}#pdf .sign td{height:38px}
 /* 관리자(manager, 보기 전용) — body.ro: 쓰기 버튼·입력 숨김 또는 잠금 */
-.rolebox{display:flex;gap:10px;margin:8px 0 12px;flex-wrap:wrap}.rolebox>div{flex:1;min-width:200px;border:1.5px solid var(--mist);border-radius:8px;padding:8px 12px;background:#fff;font-size:12.5px;color:var(--slate)}.rolebox b{display:block;font-size:14px;color:var(--pine);margin-bottom:2px}.rolebox small{display:block;color:var(--stamp);margin-top:2px}
+.qhelp{width:26px;height:26px;border-radius:50%;border:0;background:#9CA3AF;color:#fff;font-weight:800;font-size:16px;line-height:26px;text-align:center;cursor:pointer;padding:0}.qhelp:hover,.qhelp[aria-expanded="true"]{background:var(--pine)}
+.rolebox{display:flex;gap:10px;margin:8px 0 12px;flex-wrap:wrap}.rolebox[hidden]{display:none}.rolebox>div{flex:1;min-width:200px;border:1.5px solid var(--mist);border-radius:8px;padding:8px 12px;background:#fff;font-size:12.5px;color:var(--slate)}.rolebox b{display:block;font-size:14px;color:var(--pine);margin-bottom:2px}.rolebox small{display:block;color:var(--stamp);margin-top:2px}
 body.ro #uAdd,body.ro #uBody button,body.ro #rsAdd,body.ro #rsBulk,body.ro #rsBody button,body.ro #arCheck,body.ro #arDown,body.ro #arPurge,body.ro #arFrom,body.ro #arTo,body.ro #sBody button,body.ro #lBulk{display:none!important}
 body.ro #sBody input,body.ro #sBody select,body.ro #rsBody input{pointer-events:none;opacity:.6}
 body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-size:12.5px;margin-top:6px}
@@ -192,9 +193,9 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 
 <!-- 계정 -->
 <section class="tab" id="tab-users"><div class="card">
-  <div class="row between"><h2>계정 관리</h2><button class="btn primary" id="uAdd">+ 계정 추가</button></div>
-  <div class="rolebox"><div><b>마스터</b>모든 페이지 보기·수정·삭제·계정 관리·시스템 설정</div><div><b>관리자</b>모든 페이지 보기, 이용현황·보고서(PDF·CSV·재단이용내역) 내려받기<small>수정·삭제·취소·청구완료·계정·메뉴·영업장·명단·보관 작업 불가</small></div><div><b>영업장 담당자</b>본인 영업장만 보기·삭제·보고서</div></div><div class="ro-note">관리자(보기 전용) — 계정 추가·수정은 마스터만 할 수 있습니다.</div>
-  <div class="hint">관리자: 전체 영업장 조회·관리. 영업장 담당자: 본인 영업장 내역 조회·취소·PDF만.</div>
+  <div class="row between"><div class="row" style="gap:8px"><h2 style="margin:0">계정 관리</h2><button type="button" class="qhelp" id="uHelp" aria-label="역할 설명 보기" aria-expanded="false" title="역할 설명">?</button></div><button class="btn primary" id="uAdd">+ 계정 추가</button></div>
+  <div class="rolebox" id="roleBox" hidden><div><b>시스템관리 (마스터)</b>모든 페이지 보기·수정·삭제·계정 관리·시스템 설정</div><div><b>페이지 열람 (관리자)</b>모든 페이지 보기, 이용현황·보고서(PDF·CSV·재단이용내역) 내려받기<small>수정·삭제·취소·청구완료·계정·메뉴·영업장·명단·보관 작업 불가</small></div><div><b>영업장 담당자</b>본인 영업장만 보기·삭제·보고서</div></div><div class="ro-note">관리자(보기 전용) — 계정 추가·수정은 마스터만 할 수 있습니다.</div>
+  <div class="hint">역할별 권한은 제목 옆 ? 를 누르면 볼 수 있습니다.</div>
   <div style="overflow:auto;margin-top:8px"><table class="tbl" id="uTbl"><thead><tr><th>이메일</th><th>이름</th><th>역할</th><th>영업장</th><th>사용</th><th>최근 로그인</th><th>처리</th></tr></thead><tbody id="uBody"></tbody></table></div>
 </div></section>
 
@@ -285,7 +286,7 @@ let me=null,stores=[],storeMap={};
 // 권한 3단계(2026-12-22): admin=마스터(모든 권한) / manager=관리자(모든 페이지 보기·보고서 내려받기, 수정·삭제 불가) / store=영업장 담당자
 const isMaster=()=>me&&me.role==='admin';const isManager=()=>me&&me.role==='manager';
 const isAdmin=()=>me&&(me.role==='admin'||me.role==='manager');   // 보기 범위(전체 영업장) — 쓰기 권한은 isMaster()
-const ROLE_NM={admin:'마스터',manager:'관리자',store:'영업장 담당자'};
+const ROLE_NM={admin:'시스템관리',manager:'페이지 열람',store:'영업장 담당자'};   // 역할 표시명: 마스터 계정=시스템관리, 관리자 계정=페이지 열람
 const myStore=()=>me&&me.store_id?storeMap[me.store_id]:null;
 
 /* ---------- 인증 ---------- */
@@ -301,7 +302,7 @@ async function boot(){
   me={...p,email:session.user.email,id:session.user.id};
   const {data:s}=await sb.from('stores').select('*').order('sort');stores=s||[];storeMap={};stores.forEach(x=>storeMap[x.id]=x);
   $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;
-  $('#meInfo').textContent=isManager()?'관리자':((isMaster()?'마스터':(myStore()?.name||'영업장'))+' · '+me.name);document.body.classList.toggle('ro',isManager());
+  $('#meInfo').textContent=isMaster()?'마스터':isManager()?'관리자':((myStore()?.name||'영업장')+' · '+me.name);document.body.classList.toggle('ro',isManager());
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isMaster());if(isManager())$('#nav button[data-tab="qr"]').hidden=true;   // 관리자: QR 페이지(이미지 저장) 숨김
   if(isMaster())checkGoogleFile();
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
@@ -390,6 +391,7 @@ $('#lCards').onclick=e=>{const m=e.target.closest('button[data-more]');if(m){con
 let lAutoT=null;function lIsToday(){const t=today();return $('#lFrom').value===t&&$('#lTo').value===t;}
 function lAutoTick(){if(!$('#lAuto').checked||!$('#tab-list').classList.contains('on')||!lIsToday()||document.hidden)return;const y=window.scrollY;loadList().then(()=>{window.scrollTo(0,y);$('#lAutoT').textContent=new Date().toTimeString().slice(0,8)+' 갱신';});}
 function lAutoSync(){const on=$('#lAuto').checked&&lIsToday();$('#lAutoWrap').classList.toggle('on',on);clearInterval(lAutoT);lAutoT=null;if(on){lAutoT=setInterval(lAutoTick,60000);$('#lAutoT').textContent='60초마다';}else{$('#lAutoT').textContent=$('#lAuto').checked?'오늘만 가능':'';}}
+$('#uHelp').onclick=()=>{const b=$('#roleBox');b.hidden=!b.hidden;$('#uHelp').setAttribute('aria-expanded',String(!b.hidden));};
 $('#lAuto').onchange=()=>{if($('#lAuto').checked&&!lIsToday()){const [a,c]=range('day');$('#lFrom').value=a;$('#lTo').value=c;loadList();}lAutoSync();};
 $('#lFrom').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});$('#lTo').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});
 $$('[data-lq]').forEach(b=>b.addEventListener('click',()=>setTimeout(lAutoSync,0)));
@@ -533,8 +535,8 @@ function userForm(u){modal(`<h2>${u?'계정 수정':'계정 추가'}</h2>
   <label class="f">이메일(로그인 ID)<input id="uEmail" type="email" value="${esc(u?.email||'')}" ${u?'disabled':''}></label>
   ${u?'':'<label class="f">초기 비밀번호 (8자 이상)<input id="uPw" type="text" autocomplete="new-password"></label>'}
   <label class="f">이름(표시용)<input id="uName" value="${esc(u?.name||'')}" placeholder="예) 마리나카페 담당"></label>
-  <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>관리자</option><option value="admin" ${u?.role==='admin'?'selected':''}>마스터</option></select></label>
-  <div class="hint" style="margin:-4px 0 8px">마스터: 모든 권한 / 관리자: 모든 페이지·보고서 보기만(수정·삭제 불가) / 영업장 담당자: 본인 영업장만</div>
+  <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>페이지 열람 (관리자)</option><option value="admin" ${u?.role==='admin'?'selected':''}>시스템관리 (마스터)</option></select></label>
+  <div class="hint" style="margin:-4px 0 8px">시스템관리(마스터): 모든 권한 / 페이지 열람(관리자): 모든 페이지·보고서 보기만, 수정·삭제 불가 / 영업장 담당자: 본인 영업장만</div>
   <label class="f">영업장 (영업장 담당자일 때)<select id="uStore"><option value="">선택</option>${stores.map(s=>`<option value="${s.id}" ${u?.store_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${u?`<label class="f">사용<select id="uActive"><option value="1" ${u.active?'selected':''}>사용</option><option value="0" ${!u.active?'selected':''}>중지</option></select></label>`:''}
   <div class="err" id="uErr"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="uSave">저장</button></div>`);
