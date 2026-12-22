@@ -149,6 +149,8 @@ label.chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--pin
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
 .kbig{border:1.5px solid var(--mist);border-radius:8px;background:var(--paper);min-height:110px;font-size:22px;font-weight:800;color:var(--pine);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .kbig small{font-size:13px;font-weight:600;color:var(--steel)}
+/* 분류 타일 자동 맞춤(fitGrid): 박스 높이에 따라 타일 높이·글자·여백을 단계적으로 줄여 타일이 잘리지 않게 */
+.kgrid.c1{gap:8px;padding:10px}.kgrid.c1 .kbig{font-size:20px}.kgrid.c2{gap:6px;padding:8px}.kgrid.c2 .kbig{font-size:18px;gap:2px}.kgrid.c2 .kbig small{font-size:12px}.kgrid.c3{gap:6px;padding:6px}.kgrid.c3 .kbig{font-size:16px;gap:0}.kgrid.c3 .kbig small{display:none}
 .kbig.ice{background:#EAF3F7;border-color:#BFD9E3;color:#1F5B75}
 .kbig.hot{background:#FBEDEA;border-color:#EBC5BD;color:#9A3B2C}
 .kbig:active{transform:scale(.98)}
@@ -606,7 +608,13 @@ body.ordering .clist{max-height:24vh}
       v.style.height=Math.max(100,(ot+H)-r.top-extra-10)+'px';document.body.classList.remove('kfitfail');return;}
     window.scrollTo(0,0);v.style.height=Math.max(120,H-v.getBoundingClientRect().top)+'px';
     for(var i=0;i<2;i++){var over=document.documentElement.scrollHeight-H;if(over!==0)v.style.height=Math.max(120,v.offsetHeight-over)+'px';}
-    document.body.classList.toggle('kfitfail',document.documentElement.scrollHeight>H+1);window.scrollTo(0,0);});}
+    document.body.classList.toggle('kfitfail',document.documentElement.scrollHeight>H+1);window.scrollTo(0,0);fitGrid();});}
+  /* 분류 타일이 메뉴 박스 높이 안에 다 들어가게: 타일 높이를 계산해 맞추고, 너무 작아지면 글자·여백 단계 축소 */
+  function fitGrid(){var v=$('#kView'),g=v&&v.querySelector('.kgrid');if(!g||g.hidden)return;var tiles=g.querySelectorAll('.kbig');if(!tiles.length)return;
+    var rows=Math.ceil(tiles.length/2),avail=v.clientHeight;g.className='kgrid';tiles.forEach(function(t){t.style.minHeight='';t.style.height='';});
+    var lv=['','c1','c2','c3'];for(var i=0;i<lv.length;i++){g.className='kgrid '+lv[i];var cs=getComputedStyle(g),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap||cs.gap)||0;
+      var th=Math.floor((avail-pad-gap*(rows-1))/rows);var need=i===0?110:i===1?92:i===2?74:56;
+      if(th>=need||i===lv.length-1){th=Math.max(56,Math.min(th,i===0?140:110));tiles.forEach(function(t){t.style.minHeight='0';t.style.height=th+'px';});break;}}}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){syncCartH();});}
   function renderCart(){
     var it=items(),cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate),self=amt-credit;
