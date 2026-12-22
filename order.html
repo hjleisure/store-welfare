@@ -224,7 +224,14 @@ body.ordering #frm{padding-top:12px}
 /* 주문 모드: 페이지 전체는 고정(스크롤 없음), 메뉴 목록만 패널 안에서 스크롤 — 화면 높이에 맞춰 자동 조절(fitK) */
 html:has(body.ordering:not(.kfitfail)),body.ordering:not(.kfitfail){overflow:hidden;overscroll-behavior:none}body.ordering .kadd{padding:8px 12px}body.ordering #kAdd{min-height:46px}body.ordering #kView{padding-bottom:8px}body.ordering .kadd{position:static}body.ordering #kioskBox .hint{font-size:12.5px;margin-top:6px;line-height:1.4}body.ordering #kioskBox .hint .h2{display:none}
 /* 키보드가 떠 있을 때(검색 입력 중): 로고·주문자·안내 숨기고 검색 결과에 공간을 몰아줌 */
-body.ordering.kbd .top,body.ordering.kbd #whoBar,body.ordering.kbd #kioskBox .hint,body.ordering.kbd #cart{display:none!important}body.ordering.kbd .wrap{padding-top:4px}body.ordering.kbd #frm{padding-top:6px!important}
+/* 검색 전용 화면(오버레이): 메뉴판 위에 따로 떠서 뒤 화면은 전혀 움직이지 않음. 높이는 키보드를 뺀 보이는 영역 */
+.ksheet{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;z-index:30;display:flex;flex-direction:column;max-width:480px;left:50%;transform:translateX(-50%)}
+.ksheet .ksh{display:flex;align-items:center;gap:10px;background:var(--pine);color:#fff;padding:8px 10px;min-height:52px;flex:none}
+.ksheet .ksh button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:40px;flex:none}
+.ksheet .ksh span{font-weight:800;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksheet .ksearch{flex:none;padding:10px 12px 4px}.ksheet .ksearch label{display:none}
+.ksheet #kRes{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ksheet .kadd{position:static;flex:none;border-radius:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 body.ordering .wrap{padding-top:10px}body.ordering .top{margin-bottom:8px;padding-bottom:6px}body.ordering #frm{padding-top:10px!important;padding-bottom:10px}body.ordering #err:empty{display:none}
 body.ordering .whobar{padding:6px 10px;margin-bottom:8px}body.ordering .whobar .t{display:flex;align-items:baseline;gap:6px}body.ordering .whobar small{flex:none}body.ordering .whobar b{min-width:0}body.ordering .whobar button{min-height:36px;padding:6px 10px}
 body.ordering .ksearch.top1{padding:10px 12px 2px}body.ordering .ksearch.top1 label{display:none}body.ordering .ksearch input{min-height:44px;padding-top:10px;padding-bottom:10px;font-size:16px}
@@ -347,6 +354,7 @@ body.ordering .clist{max-height:24vh}
   <button class="btn" id="btnPay" type="button" disabled>결제</button>
 </div></div>
 
+<div class="ksheet" id="kSheet" hidden role="dialog" aria-label="메뉴 검색"><div class="ksh"><button type="button" id="ksClose">‹ 닫기</button><span id="ksTitle">메뉴 검색</span></div><div class="ksearch"><label for="kQ">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="kQ" placeholder="예) 아메리카노" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search"><button type="button" class="clr" id="kQx" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div><div class="kadd"><span class="pend" id="ksPend" hidden></span><button type="button" class="btn" id="ksAdd" disabled>담기</button></div></div>
 <div class="cart closed" id="cart" hidden><div class="in">
   <div class="chead"><button type="button" class="ctog" id="cTog" aria-expanded="false" aria-controls="cList"><b>주문 내역</b><span id="cCnt" aria-live="polite">0개</span><i id="cTogT">펼치기 ▲</i></button><button type="button" id="cClear" class="clr">전체 취소</button><button type="button" id="cEdit" disabled>수정</button></div>
   <div class="clist" id="cList"></div>
@@ -374,7 +382,7 @@ body.ordering .clist{max-height:24vh}
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
   var takeout=false;
-  var KBDUX=code==='marina';   // 키보드 중 로고·주문자·주문 내역 숨김 — 마리나 카페 먼저(12-22)
+  var SHEETUX=code==='marina';   // 검색을 별도 화면(오버레이)으로 — 마리나 카페 먼저(12-22). 다른 영업장은 메뉴 박스 안 검색창
   var NEWUX=true;   // 주문 모드·검색 상단·ICE/HOT 묶음 — 메뉴판형(F&B) 영업장 전체 적용(12-22, 마리나 선적용 후 확대)
   var askAct=code==='marina'||code==='hyojeong-cafe'||code==='hyojeongyeon';   // 본인이 아닐 때 실제 이용객 이름·소속 받기 — 마리나 카페, 효정카페·효정라운지카페(1·3층), 효정연 (수선화 보류)
   function needAct(){var r=val('rel');return askAct&&!!r&&r!=='본인';}
@@ -458,7 +466,7 @@ body.ordering .clist{max-height:24vh}
   function setupKiosk(){
     kiosk=true;tree=buildTree();$('#menuList').hidden=true;$('#kioskBox').hidden=false;
     $('#kOpen').onclick=function(){var m=who();if(m){err.textContent=m;err.scrollIntoView({block:'center'});return;}err.textContent='';$('#kOpen').hidden=true;$('#kPanel').hidden=false;kPath=[];push({k:[]});syncMode();renderK();};
-    $('#kBack').onclick=function(){if(ksrch){ksrch=false;kq='';renderK();return;}if(navD>0)history.back();else{kPath.pop();renderK();}};
+    $('#kBack').onclick=function(){if(ksrch){closeSearch();return;}if(navD>0)history.back();else{kPath.pop();renderK();}};
     $('#cTog').onclick=function(){cartOpen=!cartOpen;renderCart();};
     $('#cEdit').onclick=function(){editMode=!editMode;renderCart();};
     var clrT=null;$('#cClear').onclick=function(){var b=$('#cClear');
@@ -489,8 +497,19 @@ body.ordering .clist{max-height:24vh}
     if(needAct()&&!actOrg())return '실제 이용객 소속을 적어 주세요. 없으면 \'없음\'이라고 적어 주세요.';
     return '';
   }
-  $('#kSrch').onclick=function(){ksrch=!ksrch;if(!ksrch)kq='';renderK();if(ksrch){var q=$('#kQ');if(q)q.focus();}};
-  function go(k){ksrch=false;kq='';kPath.push(k);push({k:kPath.slice()});renderK();if(!document.body.classList.contains('ordering'))$('#kPanel').scrollIntoView({block:'start'});}
+  $('#kSrch').onclick=function(){if(ksrch)closeSearch();else if(SHEETUX)openSearch();else{ksrch=true;kq='';renderK();var q=$('#kQi');if(q)q.focus();}};
+  $('#ksClose').onclick=closeSearch;$('#ksAdd').onclick=addPicks;
+  (function(){var q=$('#kQ');q.onfocus=function(){if(NEWUX&&cartOpen){cartOpen=false;renderCart();}};q.oninput=function(){kq=q.value;clearTimeout(resT);resT=setTimeout(function(){renderRes($('#kSheet'));},150);};
+    q.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();q.blur();}};$('#kQx').onclick=function(){kq='';q.value='';renderRes($('#kSheet'));q.focus();};})();
+  /* 검색 전용 화면 열기/닫기 — 뒤의 메뉴판은 그대로 두고 위에 덮어 표시 */
+  function searchScope(){var pre=kPath.join('>'),lab=kPath[kPath.length-1]||'';var nn=at(kPath),tt=kTab[kPath.join('>')];
+    if(nn&&!isLeaf(nn)&&nn.k.length&&nn.k.every(function(k){return isLeaf(nn.c[k]);})&&kPath.length>=2&&tt&&nn.c[tt]){pre=pre+'>'+tt;lab=tt;}return {pre:pre,lab:lab};}
+  function openSearch(){ksrch=true;kq='';var sc=searchScope();$('#ksTitle').textContent=sc.lab?'「'+sc.lab+'」 안에서 검색':'메뉴 검색';$('#kQ').placeholder=sc.lab?sc.lab+' 안에서 검색':'예) 아메리카노';$('#kQ').value='';
+    $('#kSheet').hidden=false;$('#kSrch').classList.add('on');$('#kSrch').setAttribute('aria-pressed','true');fitS();renderRes($('#kSheet'));setTimeout(function(){$('#kQ').focus();},50);}
+  function closeSearch(){ksrch=false;kq='';if(!SHEETUX){renderK();return;}$('#kQ').blur();$('#kSheet').hidden=true;$('#kSrch').classList.remove('on');$('#kSrch').setAttribute('aria-pressed','false');renderK();}
+  function fitS(){var sh=$('#kSheet');if(!sh||sh.hidden)return;var vv=window.visualViewport;if(vv){sh.style.top=Math.round(vv.offsetTop)+'px';sh.style.height=Math.round(vv.height)+'px';}else{sh.style.top='0';sh.style.height='100%';}}
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',fitS);window.visualViewport.addEventListener('scroll',fitS);}
+  function go(k){if(ksrch)closeSearch();kPath.push(k);push({k:kPath.slice()});renderK();if(!document.body.classList.contains('ordering'))$('#kPanel').scrollIntoView({block:'start'});}
   function renderK(){
     var n=at(kPath),v=$('#kView');v.scrollTop=0;
     $('#kBack').disabled=!kPath.length&&!ksrch;$('#kPath').textContent=['메뉴'].concat(kPath).join(' › ');$('#kSrch').classList.toggle('on',ksrch);$('#kSrch').setAttribute('aria-pressed',ksrch?'true':'false');
@@ -511,9 +530,9 @@ body.ordering .clist{max-height:24vh}
       var tk=v.querySelector('#takeout');if(tk)tk.onchange=function(){takeout=tk.checked;tk.closest('.ktake').classList.toggle('on',takeout);};
     }
     inList0=inList;
-    if(ksrch){   /* 검색 버튼을 눌렀을 때만 검색창 표시 — 현재 분류(kPath) 안의 메뉴만 검색 */
-      v.insertAdjacentHTML('afterbegin','<div class="ksearch'+(NEWUX?' top1':'')+'"><label for="kQ">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="kQ" placeholder="'+esc(kPath.length?kPath[kPath.length-1]+' 안에서 검색':'예) 아메리카노')+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search"><button type="button" class="clr" id="kQx" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div>');
-      var q=v.querySelector('#kQ');q.onfocus=function(){if(NEWUX&&cartOpen){cartOpen=false;renderCart();}};q.value=kq;q.oninput=function(){kq=q.value;clearTimeout(resT);resT=setTimeout(function(){renderRes(v);},150);};v.querySelector('#kQx').onclick=function(){kq='';q.value='';renderRes(v);q.focus();};renderRes(v);}
+    if(ksrch&&!SHEETUX){   /* (오버레이 미적용 영업장) 검색 버튼을 눌렀을 때 메뉴 박스 안에 검색창 표시 */
+      v.insertAdjacentHTML('afterbegin','<div class="ksearch'+(NEWUX?' top1':'')+'"><label for="kQi">메뉴 검색</label><div class="sbox"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="kQi" placeholder="'+esc(kPath.length?kPath[kPath.length-1]+' 안에서 검색':'예) 아메리카노')+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" enterkeyhint="search"><button type="button" class="clr" id="kQxi" aria-label="검색어 지우기" hidden>×</button></div></div><div id="kRes"></div>');
+      var q=v.querySelector('#kQi');q.onfocus=function(){if(NEWUX&&cartOpen){cartOpen=false;renderCart();}};q.value=kq;q.oninput=function(){kq=q.value;clearTimeout(resT);resT=setTimeout(function(){renderRes(v);},150);};v.querySelector('#kQxi').onclick=function(){kq='';q.value='';renderRes(v);q.focus();};renderRes(v);}
     bindList(v);syncAdd();
   }
   /* 메뉴 검색 (검색 버튼) — 띄어쓰기·대소문자 무시, 현재 분류 안의 메뉴만 — 띄어쓰기·대소문자 무시, 이름에 포함되면 표시 */
@@ -530,12 +549,10 @@ body.ordering .clist{max-height:24vh}
           (m.sold_out?'<span class="soldout">품절</span>':'<div class="qty'+(n?' on':'')+'"><button type="button" class="minus" aria-label="'+esc(dispName(m.name))+' '+(ice?'ICE':'HOT')+' 빼기"'+(n?'':' disabled')+'>−</button><span>'+n+'</span><button type="button" class="plus" aria-label="'+esc(dispName(m.name))+' '+(ice?'ICE':'HOT')+' 더하기">＋</button></div>')+'</div>';}).join('')+'</div>';
     }).join('')+'</div>';}
   function normQ(x){return String(x||'').replace(/\s+/g,'').toLowerCase();}
-  function renderRes(v){var box=v.querySelector('#kRes'),q=normQ(kq);if(q!==renderRes.lastQ)resPage=1;renderRes.lastQ=q;v.querySelector('#kQx').hidden=!kq;
-    Array.prototype.forEach.call(v.children,function(c){if(c.id!=='kRes'&&!c.classList.contains('ksearch'))c.hidden=!!q;});   // 검색어가 있으면 분류·목록 숨기고 결과만
-    $('#kPath').textContent=['메뉴'].concat(kPath).join(' › ')+(q?' › 검색':'');
-    if(!q){box.innerHTML='';inList=inList0;syncAdd();return;}
-    var pre=kPath.join('>'),lab=kPath[kPath.length-1];   // 현재 분류 안의 메뉴만(예: 음료>ICE>커피 → 커피 메뉴만)
-    var nn=at(kPath),tt=kTab[kPath.join('>')];if(nn&&!isLeaf(nn)&&nn.k.length&&nn.k.every(function(k){return isLeaf(nn.c[k]);})&&kPath.length>=2&&tt&&nn.c[tt]){pre=pre+'>'+tt;lab=tt;}   // 탭(커피·논커피…) 화면이면 선택한 탭 안에서만
+  function renderRes(v){var box=v.querySelector('#kRes'),q=normQ(kq),sheet=v.id==='kSheet';if(q!==renderRes.lastQ)resPage=1;renderRes.lastQ=q;(v.querySelector(sheet?'#kQx':'#kQxi')||{}).hidden=!kq;
+    if(!sheet){Array.prototype.forEach.call(v.children,function(c){if(c.id!=='kRes'&&!c.classList.contains('ksearch'))c.hidden=!!q;});$('#kPath').textContent=['메뉴'].concat(kPath).join(' › ')+(q?' › 검색':'');}   // 박스 안 검색: 검색어 있으면 분류·목록 숨김
+    if(!q){box.innerHTML=sheet?'<div class="kempty">찾는 메뉴 이름을 입력해 주세요. 띄어쓰기는 몰라도 됩니다.</div>':'';if(!sheet)inList=inList0;syncAdd();return;}
+    var sc=searchScope(),pre=sc.pre,lab=sc.lab;   // 현재 분류(탭 포함) 안의 메뉴만(예: 음료>ICE>커피 → 커피 메뉴만)
     var hit=menus.filter(function(m){var c=m.category||'';return (!pre||c===pre||c.indexOf(pre+'>')===0)&&normQ(m.name).indexOf(q)>-1;});
     // 페이지 나누기: ICE/HOT 묶음은 쪼개지 않고 10개 단위
     var units=NEWUX?mkGroups(hit):hit.map(function(m){return {items:[m]};}),pages=[[]],cnt=0;
@@ -543,8 +560,8 @@ body.ordering .clist{max-height:24vh}
     if(resPage>pages.length)resPage=pages.length;var cur=pages[resPage-1],pn=pages.length;
     var pager=pn>1?'<div class="kpager"><button type="button" data-pg="'+(resPage-1)+'"'+(resPage<=1?' disabled':'')+' aria-label="이전 페이지">‹</button>'+pages.map(function(_,i){return '<button type="button" data-pg="'+(i+1)+'" class="'+(i+1===resPage?'on':'')+'" aria-current="'+(i+1===resPage?'page':'false')+'">'+(i+1)+'</button>';}).join('')+'<button type="button" data-pg="'+(resPage+1)+'"'+(resPage>=pn?' disabled':'')+' aria-label="다음 페이지">›</button></div>':'';
     box.innerHTML='<div class="kres-h">「<b>'+esc(kq.trim())+'</b>」 '+(pre?esc(lab)+' 안 ':'')+'검색 결과 '+hit.length+'개'+(pn>1?' <span class="pg">'+resPage+'/'+pn+' 페이지</span>':'')+'</div>'+(hit.length?(NEWUX?grpHtml(cur):listHtml(cur.map(function(u){return u.items[0];}),'',true))+pager:'<div class="kempty">'+(pre?'이 분류에 찾는 메뉴가 없습니다. 「이전」으로 올라가 다시 검색해 보세요.':'찾는 메뉴가 없습니다. 분류에서 골라 주세요.')+'</div>');
-    box.querySelectorAll('.kpager button').forEach(function(b){b.onclick=function(){resPage=+b.dataset.pg;renderRes(v);v.scrollTop=0;};});
-    inList=hit.length>0;bindList(box);syncAdd();}
+    box.querySelectorAll('.kpager button').forEach(function(b){b.onclick=function(){resPage=+b.dataset.pg;renderRes(v);box.scrollTop=0;};});
+    if(!sheet)inList=hit.length>0;bindList(box);syncAdd();}
   function countItems(n){var c=n.items.length;n.k.forEach(function(k){c+=countItems(n.c[k]);});return c;}
   function listHtml(items,label,showPath){
     if(!items.length)return '<div class="kempty">'+esc(label)+' 메뉴는 준비 중입니다.</div>';
@@ -565,9 +582,12 @@ body.ordering .clist{max-height:24vh}
     // 다른 분류에서 고르고 담지 않은 수량 안내
     var here={};document.querySelectorAll('#kView .krow').forEach(function(r){here[r.dataset.id]=1;});
     var other=Object.keys(pick).filter(function(id){return !here[id];}).reduce(function(a,id){return a+pick[id]},0);
-    $('#kPend').hidden=!other;$('#kPend').textContent='다른 페이지·분류에서 고른 메뉴 '+other+'개도 함께 담깁니다';fitK();
+    $('#kPend').hidden=!other;$('#kPend').textContent='다른 페이지·분류에서 고른 메뉴 '+other+'개도 함께 담깁니다';
+    // 검색 화면의 담기 바
+    var ab2=$('#ksAdd');ab2.disabled=!t;ab2.textContent=t?('담기 ('+t+'개)'):'담기';var here2={};document.querySelectorAll('#kSheet .krow').forEach(function(r){here2[r.dataset.id]=1;});
+    var other2=Object.keys(pick).filter(function(id){return !here2[id];}).reduce(function(a,id){return a+pick[id]},0);$('#ksPend').hidden=!other2;$('#ksPend').textContent='다른 페이지·분류에서 고른 메뉴 '+other2+'개도 함께 담깁니다';fitK();
   }
-  function addPicks(){kq='';ksrch=false;var t=0;Object.keys(pick).forEach(function(id){if(pick[id]>0&&menuById(id)){qty[id]=Math.min(99,(qty[id]||0)+pick[id]);t+=pick[id];}});pick={};if(!t)return;if(NEWUX){cartOpen=true;if(kPath.length){kPath=[];push({k:[]});}}
+  function addPicks(){if(ksrch)closeSearch();var t=0;Object.keys(pick).forEach(function(id){if(pick[id]>0&&menuById(id)){qty[id]=Math.min(99,(qty[id]||0)+pick[id]);t+=pick[id];}});pick={};if(!t)return;if(NEWUX){cartOpen=true;if(kPath.length){kPath=[];push({k:[]});}}
     renderK();renderCart();toastK(t+'개를 담았습니다');fitK();}
   function toastK(m){var d=document.createElement('div');d.className='ktoast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},1100);}
   var editInfo=false;
@@ -580,15 +600,13 @@ body.ordering .clist{max-height:24vh}
   var fitRaf=0;function fitK(){if(fitRaf)return;fitRaf=requestAnimationFrame(function(){fitRaf=0;var v=$('#kView');if(!v)return;
     if(!NEWUX||!document.body.classList.contains('ordering')||$('#kPanel').hidden){v.style.height='';v.style.maxHeight='';document.body.classList.remove('kfitfail');return;}
     var vv=window.visualViewport,H=vv?Math.round(vv.height):window.innerHeight,kb=!!(vv&&vv.height<window.innerHeight-120)||document.body.classList.contains('kbdtest');   // 키보드가 떠 있으면 보이는 높이 기준
-    document.body.classList.toggle('kbd',kb&&KBDUX);
     v.style.maxHeight='none';
-    if(kb){   // 키보드 중: 보이는 영역 아래끝(vv.offsetTop+vv.height)까지 목록을 채움 — 담기 바 등 목록 아래 요소 높이는 뺌
+    if(kb){if(ksrch)return;   // 키보드 중(검색 화면이 덮고 있으면 뒤 화면은 손대지 않음): 보이는 영역 아래끝(vv.offsetTop+vv.height)까지 목록을 채움 — 담기 바 등 목록 아래 요소 높이는 뺌
       var ot=vv?vv.offsetTop:0,r=v.getBoundingClientRect(),pb=$('#kPanel').getBoundingClientRect().bottom,extra=pb-r.bottom;
       v.style.height=Math.max(100,(ot+H)-r.top-extra-10)+'px';document.body.classList.remove('kfitfail');return;}
     window.scrollTo(0,0);v.style.height=Math.max(120,H-v.getBoundingClientRect().top)+'px';
     for(var i=0;i<2;i++){var over=document.documentElement.scrollHeight-H;if(over!==0)v.style.height=Math.max(120,v.offsetHeight-over)+'px';}
     document.body.classList.toggle('kfitfail',document.documentElement.scrollHeight>H+1);window.scrollTo(0,0);});}
-  if(window.visualViewport){window.visualViewport.addEventListener('scroll',function(){if(document.body.classList.contains('kbd'))fitK();});}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',function(){syncCartH();});}
   function renderCart(){
     var it=items(),cnt=it.reduce(function(a,b){return a+b.qty},0),amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate),self=amt-credit;
