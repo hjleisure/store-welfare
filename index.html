@@ -401,7 +401,7 @@ $('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','�
   const body=rows.map(r=>[r.receipt_no,r.order_date,fmtT(r.submitted_at),sName(r),r.org_name,r.staff_name,r.relation,actOf(r).name,actOf(r).org,itemsText(r),r.total_amount,r.self_pay,r.credit_amt,r.credit_org||'',r.status].map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;}).join(','));
   const blob=new Blob(['﻿'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`임직원할인_이용내역_${$('#lFrom').value}_${$('#lTo').value}.csv`;a.click();};
 /* 재단이용대장(효정글로벌통일재단 제출 양식) — 마리나카페·효정카페·효정라운지카페에서만. 소속기관=효정글로벌통일재단, 취소 제외 */
-const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe'];
+const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe','hyojeong-cafe-1f'];
 function fndTarget(){let sid,pt;if(isAdmin()){[sid,pt]=String($('#lStore').value||'').split('|');}else{sid=me.store_id;pt=!$('#lPointWrap').hidden?$('#lPoint').value:'';}
   if(!sid)return null;const st=storeMap[+sid];if(!st||!FND_CODES.includes(st.code))return null;if(storePoints(+sid).length&&!pt)return null;   // 층이 있는 영업장(효정카페)은 층까지 골라야 매장명이 정해짐
   return{sid:+sid,pt:pt||'',name:pt?pLabel(+sid,pt):st.name};}
