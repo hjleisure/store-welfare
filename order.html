@@ -378,8 +378,6 @@ body.ordering .clist{max-height:24vh}
   var API='https://brtahiuisvfmlhelvewx.supabase.co/functions/v1/store-order';
   var $=function(s){return document.querySelector(s)};
   var won=function(n){return (n||0).toLocaleString('ko-KR')+'원'};
-  var LS={get:function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-  var dev=LS.get('soDev');if(!dev){dev=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())).slice(0,32);LS.set('soDev',dev);}
   var code=new URLSearchParams(location.search).get('store')||'';
   var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
