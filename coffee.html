@@ -32,7 +32,7 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 .ck{cursor:pointer;position:relative}.ck input{position:absolute;opacity:0;width:24px;height:24px;margin:0}.ck input:focus-visible+.bx{outline:3px solid #6BA3D6}.ck input:checked+.bx{background:#162E54;border-color:#162E54}
 .pv{margin-left:auto;background:none;border:0;padding:10px 0 10px 8px;margin-top:-10px;margin-bottom:-10px;font-size:13px;color:#2E5C9A;text-decoration:underline;white-space:nowrap}
 .err{min-height:20px;margin:8px 0 0;font-size:14px;font-weight:600;color:#C0392B}.go{margin-top:4px}
-.tel a{text-decoration:none}
+.tel a{text-decoration:none}.two>div{flex:1 1 0;min-width:0}.two>div+div{flex-grow:1.15}.two .l{display:block}
 .ov{position:fixed;inset:0;background:rgba(14,33,64,.55);display:flex;align-items:center;justify-content:center;padding:18px}.pbox{background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;font-size:15px;line-height:1.6}.pbox h2{margin:0 0 8px;font-size:18px;color:#162E54}.pbox dt{font-weight:700;margin-top:8px}.pbox dd{margin:0;color:#475569}
 </style>
 </head>
@@ -43,19 +43,19 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 <h1>커피크루즈 예약신청</h1><p class="sub">커피 오마카세 특별운항 · 1월 1일</p>
 <div class="l">1. 크루즈 승선 <i>*</i></div><button type="button" class="o" id="trip" style="width:100%" aria-pressed="false">커피 오마카세 특별운항 (1/1)</button>
 <div class="l">2. 시간 선택 <i>*</i></div><div class="r"><button type="button" class="o" data-v="1" aria-pressed="false">1항차<small>13:30 - 14:50</small></button><button type="button" class="o" data-v="2" aria-pressed="false">2항차<small>15:50 - 17:10</small></button></div>
-<label class="l" for="tel" style="display:block">3. 연락처 <i>*</i></label><input class="in" id="tel" type="tel" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="숫자 11자리 ('-' 없이)">
-<div class="l">4. 탑승 인원 <i>*</i></div><div class="st"><button type="button" class="b" id="minus" aria-label="인원 줄이기">−</button><div class="b n" id="pax" aria-live="polite">1</div><span>명</span><button type="button" class="b" id="plus" aria-label="인원 늘리기">+</button></div>
-<div class="l">5. 개인정보 동의 <i>*</i></div><label class="ck"><input type="checkbox" id="agree"><span class="bx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>수집·이용에 동의합니다<button type="button" class="pv" id="pv">내용 보기</button></label>
+<div class="r two"><div><label class="l" for="nm">3. 예약자 성함 <i>*</i></label><input class="in" id="nm" type="text" maxlength="20" autocomplete="off" placeholder="대표 1명"></div><div><label class="l" for="tel">4. 연락처 <i>*</i></label><input class="in" id="tel" type="tel" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="숫자 11자리"></div></div>
+<div class="l">5. 탑승 인원 <i>*</i></div><div class="st"><button type="button" class="b" id="minus" aria-label="인원 줄이기">−</button><div class="b n" id="pax" aria-live="polite">1</div><span>명</span><button type="button" class="b" id="plus" aria-label="인원 늘리기">+</button></div>
+<div class="l">6. 개인정보 동의 <i>*</i></div><label class="ck"><input type="checkbox" id="agree"><span class="bx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>수집·이용에 동의합니다<button type="button" class="pv" id="pv">내용 보기</button></label>
 <div class="err" id="err" role="alert"></div>
 <button type="button" class="go" id="go" disabled>신청하기</button>
 </main>
 <main id="done" class="done" hidden><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>예약신청이 접수되었습니다</h1><p class="sub">이 화면을 캡처해 두세요</p>
 <div class="no"><small>접수번호</small><b id="rNo"></b></div>
-<div class="t"><div><span>상품</span>커피 오마카세 특별운항</div><div><span>날짜</span>1월 1일</div><div><span>시간</span><em id="rV" style="font-style:normal"></em></div><div><span>인원</span><em id="rP" style="font-style:normal"></em></div><div><span>연락처</span><em id="rT" style="font-style:normal"></em></div></div>
+<div class="t"><div><span>상품</span>커피 오마카세 특별운항</div><div><span>날짜</span>1월 1일</div><div><span>시간</span><em id="rV" style="font-style:normal"></em></div><div><span>인원</span><em id="rP" style="font-style:normal"></em></div><div><span>예약자</span><em id="rN" style="font-style:normal"></em></div><div><span>연락처</span><em id="rT" style="font-style:normal"></em></div></div>
 <div class="tel"><p>예약 확인과 요금 안내는<br>매표소로 문의해 주시기 바랍니다.</p><a href="tel:0315850859">가평크루즈 매표소 <b>031-585-0859</b></a></div></main>
 </div>
 <div class="ov" id="ov" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">개인정보 수집·이용 안내</h2><dl style="margin:0">
-<dt>수집 항목</dt><dd>연락처, 신청 내용(항차, 인원, 신청 카페)</dd><dt>이용 목적</dt><dd>커피크루즈 예약 확인 및 안내</dd><dt>보유 기간</dt><dd>운항일로부터 3개월 보관 후 파기</dd><dt>수집 주체</dt><dd>에이치제이레저개발(가평크루즈)</dd></dl>
+<dt>수집 항목</dt><dd>예약자 성함, 연락처, 신청 내용(항차, 인원, 신청 카페)</dd><dt>이용 목적</dt><dd>커피크루즈 예약 확인 및 안내</dd><dt>보유 기간</dt><dd>운항일로부터 3개월 보관 후 파기</dd><dt>수집 주체</dt><dd>에이치제이레저개발(가평크루즈)</dd></dl>
 <p style="margin:10px 0 0;color:#475569">동의하지 않을 수 있으나, 이 경우 예약신청을 할 수 없습니다.</p><button type="button" class="go" id="pvx" style="margin-top:14px">확인</button></div></div>
 <script>
 (function(){
@@ -64,12 +64,13 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
   var cafe=(new URLSearchParams(location.search).get('cafe')||'').toUpperCase(),trip=false,voy=0,pax=1,busy=false;
   if(!/^[A-E]$/.test(cafe)){$('bad').hidden=false;return;}
   $('cafe').textContent='카페 '+cafe;$('cafe').hidden=false;$('frm').hidden=false;
+  var nm=function(){return $('nm').value.replace(/\s+/g,' ').trim()};$('nm').oninput=function(){sync();};
   var tel=function(){return $('tel').value.replace(/\D/g,'')};
   function sync(){
     $('trip').classList.toggle('on',trip);$('trip').setAttribute('aria-pressed',trip);
     document.querySelectorAll('[data-v]').forEach(function(b){var on=+b.dataset.v===voy;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     $('pax').textContent=pax;$('minus').disabled=pax<=1;$('plus').disabled=pax>=MAX;
-    $('go').disabled=busy||!(trip&&voy&&/^01\d{9}$/.test(tel())&&$('agree').checked);
+    $('go').disabled=busy||!(trip&&voy&&nm()&&/^01\d{9}$/.test(tel())&&$('agree').checked);
     $('go').textContent=busy?'신청 중…':'신청하기';
   }
   $('trip').onclick=function(){trip=!trip;sync();};
@@ -80,9 +81,9 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
   $('pv').onclick=function(e){e.preventDefault();$('ov').hidden=false;$('pvx').focus();};$('pvx').onclick=function(){$('ov').hidden=true;};
   $('go').onclick=function(){
     if(busy)return;busy=true;$('err').textContent='';sync();
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_cafe:cafe,p_voyage:voy,p_phone:tel(),p_pax:pax,p_consent:$('agree').checked})})
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_cafe:cafe,p_voyage:voy,p_name:nm(),p_phone:tel(),p_pax:pax,p_consent:$('agree').checked})})
     .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.code==='P0001'?j.message:'');return j;});})
-    .then(function(j){$('rNo').textContent=j.receipt_no;$('rV').textContent=T[j.voyage];$('rP').textContent=j.pax+'명';$('rT').textContent=j.phone.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');$('frm').hidden=true;$('done').hidden=false;window.scrollTo(0,0);})
+    .then(function(j){$('rNo').textContent=j.receipt_no;$('rV').textContent=T[j.voyage];$('rP').textContent=j.pax+'명';$('rN').textContent=j.name;$('rT').textContent=j.phone.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');$('frm').hidden=true;$('done').hidden=false;window.scrollTo(0,0);})
     .catch(function(e){$('err').textContent=(e instanceof TypeError||!e.message)?'접수하지 못했습니다. 다시 시도해 주세요.':e.message;})
     .then(function(){busy=false;sync();});
   };
