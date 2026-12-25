@@ -131,6 +131,8 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 @media (max-width:700px){#lTblWrap,#lBulk,#lAll{display:none!important}#lCards{display:block}}
 #cCards{display:none}@media (max-width:700px){#cTblWrap{display:none}#cCards{display:block}}
 @media (max-width:700px){main{padding:12px}.card{padding:14px}.tbl{font-size:12px}.tbl th,.tbl td{padding:5px 4px}header .sub{display:none}.kpi div+div{border-left:0}}
+#lTbl th,#lTbl td{padding-left:5px;padding-right:5px}main:has(#tab-list.on){max-width:1900px}#lTbl .lact{white-space:normal;min-width:150px}#lTbl .lact,#lTbl thead th:last-child{position:sticky;right:0;background:#fff;box-shadow:-6px 0 8px -6px rgba(30,59,52,.18)}#lTbl thead th:last-child{background:#FAFBFC}#lTbl{font-size:13px}#lTbl .lact .btn{margin:2px 1px}#lTbl td.items{min-width:120px}
+.pill.unpaid{background:#FBEFD5;color:#8A5A00}
 </style>
 </head>
 <body>
@@ -167,16 +169,16 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 <section class="tab" id="tab-list"><div class="card">
   <div class="row between"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 id="lTitle" style="margin:0">이용내역</h2><label class="auto" id="lAutoWrap" title="「오늘」 조회 중일 때 60초마다 자동으로 다시 불러옵니다"><input type="checkbox" id="lAuto"> 자동 새로고침 <span class="dot"></span><small id="lAutoT"></small></label></div>
     <div class="row"><label class="f" id="lGrpWrap">대분류<select id="lGrp"><option value="">전체</option><option value="menu">F&amp;B</option><option value="goods">소매</option><option value="saejeongwon">새정원</option><option value="cruise">크루즈</option></select></label><label class="f" id="lStoreWrap">영업장<select id="lStore"><option value="">전체</option></select></label><label class="f" id="lPointWrap" hidden>층<select id="lPoint"><option value="">전체</option></select></label>
-      <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option></select></label>
+      <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option><option value="일반카페(커피크루즈)">일반카페(커피크루즈)</option></select></label>
       <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
-      <label class="f">상태<select id="lStatus"><option value="">전체</option><option>접수</option><option>금액확정</option><option>청구완료</option><option>취소</option></select></label>
+      <label class="f">상태<select id="lStatus"><option value="">전체</option><option>접수</option><option>미결제</option><option>결제완료</option><option>금액확정</option><option>청구완료</option><option>취소</option></select></label>
       <button class="btn sm" data-lq="day">오늘</button><button class="btn sm" data-lq="month">이번 달</button><button class="btn primary" id="lLoad">조회</button></div></div>
   <div class="kpi" id="lKpi"></div>
   <div class="row between"><span class="hint" id="lCount"></span>
     <div class="row"><span id="lBulk" hidden><button class="btn sm" id="lBulkDone">선택 건 청구완료</button> <button class="btn sm" id="lBulkReopen">선택 건 접수로</button></span>
       <button class="btn" id="lFnd" hidden title="효정글로벌통일재단 제출용 재단이용대장(엑셀 양식)">⬇ 재단이용내역</button><button class="btn" id="lCsv">CSV</button><button class="btn primary" id="lPdf">⬇ 보고용 PDF</button></div></div>
   <div id="lCards"></div>
-  <div style="overflow:auto;margin-top:8px" id="lTblWrap"><table class="tbl" id="lTbl"><thead><tr><th class="adm"><input type="checkbox" id="lAll"></th><th>접수번호</th><th>일자</th><th>시각</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>실제 이용객<br>(소속)</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>청구처</th><th>상태</th><th>처리</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
+  <div style="overflow:auto;margin-top:8px" id="lTblWrap"><table class="tbl" id="lTbl"><thead><tr><th class="adm"><input type="checkbox" id="lAll"></th><th>접수번호</th><th>일자</th><th>시각</th><th>영업장</th><th>소속기관</th><th>성명</th><th>관계</th><th>연락처</th><th>인원</th><th>실제 이용객<br>(소속)</th><th>주문내역</th><th>이용금액</th><th>본인부담</th><th>외상액</th><th>청구처</th><th>상태</th><th>처리</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
   <div class="hint" style="margin-top:6px">상태: 접수 → (가평크루즈는 금액 입력 시 금액확정) → 청구완료(관리자, 월말 청구 후) / 취소. 일반 영업장 담당자는 금액·내용을 수정할 수 없고, 가평크루즈 담당자는 금액을 입력합니다.</div>
 </div></section>
 
@@ -191,7 +193,7 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
   <div class="hint" id="cCount"></div>
   <div id="cCards"></div>
   <div style="overflow:auto;margin-top:8px" id="cTblWrap"><table class="tbl" id="cTbl" style="white-space:nowrap"><thead><tr><th>접수번호</th><th>신청일시</th><th>카페</th><th>운항일</th><th>항차</th><th>예약자</th><th>연락처</th><th>인원</th><th>1인 요금</th><th>금액</th><th>상태</th><th class="cact">처리</th></tr></thead><tbody id="cBody"></tbody><tfoot id="cFoot"></tfoot></table></div>
-  <div class="hint" style="margin-top:6px">일반 고객 신청입니다. 임직원 할인 이용내역·현황 금액에는 포함되지 않습니다. 합계는 취소를 뺀 금액입니다.</div>
+  <div class="hint" style="margin-top:6px">일반 고객 신청입니다. 현황·이용내역에는 가평크루즈 매출(본인부담 100%, 운항일 기준)로 포함됩니다. 합계는 취소를 뺀 금액입니다.</div>
 </div></section>
 
 <!-- 메뉴 -->
@@ -323,8 +325,8 @@ async function boot(){
   if(isMaster())checkGoogleFile();
   $('#nav button[data-tab="coffee"]').hidden=!canCoffee();
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
-  if(!isAdmin())$('#lGrpWrap').hidden=true;fillLStore();$('#lGrp').onchange=()=>{fillLStore();syncFnd();};   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
-  syncPoint();$('#lStore').onchange=syncPoint;
+  if(!isAdmin())$('#lGrpWrap').hidden=true;fillLStore();$('#lGrp').onchange=()=>{fillLStore();loadList();};   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
+  syncPoint();$('#lStore').onchange=()=>{syncPoint();loadList();};
   const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(pLabel(s.id,p))}</option>`));else ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페 1층/3층'으로 나눠 표시
   const [a,b]=range('month');$('#dFrom').value=a;$('#dTo').value=b;$('#lFrom').value=a;$('#lTo').value=b;
   showTab(isAdmin()?'dash':'list');}
@@ -341,13 +343,15 @@ $('#dLoad').onclick=loadDash;
 let dashRows=[];
 async function loadDash(){if(!isAdmin())return;const from=$('#dFrom').value,to=$('#dTo').value;
   const {data,error}=await sb.from('v_store_daily').select('*').gte('order_date',from).lte('order_date',to).order('order_date');if(error){toast(error.message,true);return;}
-  dashRows=data||[];$('#dArch').hidden=!dashRows.some(r=>r.archived);const sum=k=>dashRows.reduce((a,r)=>a+Number(r[k]||0),0);
+  dashRows=data||[];let cfAll=[];try{cfAll=await cfFetch(from,to);}catch(e){toast('커피크루즈: '+e.message,true);}
+  const cfD={};cfAll.forEach(b=>{const d=cfD[b.sail_date]||(cfD[b.sail_date]={store_id:cfStore().id,store_name:cfStore().name,point:'',order_date:b.sail_date,orders:0,total_amount:0,self_pay:0,credit_amt:0,cancelled:0,archived:0});if(b.status==='취소')d.cancelled++;else{d.orders++;d.total_amount+=b.total_amount;d.self_pay+=b.total_amount;}});
+  const cfSum=Object.values(cfD).reduce((a,d)=>({orders:a.orders+d.orders,total_amount:a.total_amount+d.total_amount}),{orders:0,total_amount:0});dashRows=dashRows.concat(Object.values(cfD));$('#dArch').hidden=!dashRows.some(r=>r.archived);const sum=k=>dashRows.reduce((a,r)=>a+Number(r[k]||0),0);
   $('#dKpi').innerHTML=`<div><small>이용 건수</small><b>${won(sum('orders'))}건</b></div><div><small>이용금액(정가)</small><b>${won(sum('total_amount'))}원</b></div><div class="g"><small>본인부담(현장 결제)</small><b>${won(sum('self_pay'))}원</b></div><div class="a"><small>외상(기관 청구)</small><b>${won(sum('credit_amt'))}원</b></div><div><small>취소</small><b>${won(sum('cancelled'))}건</b></div>`;
   const units=stores.flatMap(s=>(storePoints(s.id).length?storePoints(s.id):['']).map(p=>({key:s.id+'|'+p,sid:s.id,p,name:p?pLabel(s.id,p):s.name})));   // 층(POS)별 영업장은 따로 한 줄
-  const by={};units.forEach(u=>by[u.key]={name:u.name,orders:0,total_amount:0,self_pay:0,credit_amt:0});
+  const by={};units.forEach(u=>by[u.key]={sid:u.sid,name:u.name,orders:0,total_amount:0,self_pay:0,credit_amt:0});
   dashRows.forEach(r=>{const k=r.store_id+'|'+(r.point||'');const o=by[k]||(by[k]={name:r.point?pLabel(r.store_id,r.point):r.store_name,orders:0,total_amount:0,self_pay:0,credit_amt:0});['orders','total_amount','self_pay','credit_amt'].forEach(k=>o[k]+=Number(r[k]||0));});
   const list=Object.values(by);const max=Math.max(1,...list.map(o=>o.total_amount));
-  $('#dStore').innerHTML=`<thead><tr><th>영업장</th><th>건수</th><th>이용금액</th><th>본인부담</th><th>외상액</th></tr></thead><tbody>${list.map(o=>`<tr><td class="l">${esc(o.name)}</td><td>${won(o.orders)}</td><td class="r">${won(o.total_amount)}</td><td class="r">${won(o.self_pay)}</td><td class="r">${won(o.credit_amt)}</td></tr>`).join('')}<tr class="tot"><td class="l">합계</td><td>${won(sum('orders'))}</td><td class="r">${won(sum('total_amount'))}</td><td class="r">${won(sum('self_pay'))}</td><td class="r">${won(sum('credit_amt'))}</td></tr></tbody>`;
+  $('#dStore').innerHTML=`<thead><tr><th>영업장</th><th>건수</th><th>이용금액</th><th>본인부담</th><th>외상액</th></tr></thead><tbody>${list.map(o=>`<tr><td class="l">${esc(o.name)}</td><td>${won(o.orders)}</td><td class="r">${won(o.total_amount)}</td><td class="r">${won(o.self_pay)}</td><td class="r">${won(o.credit_amt)}</td></tr>${cfSum.orders&&o.sid===cfStore()?.id?`<tr style="color:var(--steel);font-size:.92em"><td class="l">&nbsp;ㄴ 이 중 커피크루즈(일반 고객)</td><td>${won(cfSum.orders)}</td><td class="r">${won(cfSum.total_amount)}</td><td class="r">${won(cfSum.total_amount)}</td><td class="r">0</td></tr>`:''}`).join('')}<tr class="tot"><td class="l">합계</td><td>${won(sum('orders'))}</td><td class="r">${won(sum('total_amount'))}</td><td class="r">${won(sum('self_pay'))}</td><td class="r">${won(sum('credit_amt'))}</td></tr></tbody>`;
   $('#dBars').innerHTML=list.map(o=>`<div class="b"><span>${esc(o.name)}</span><i style="width:${Math.round(o.total_amount/max*100)}%"></i><span>${won(o.total_amount)}원</span></div>`).join('');
   const days={};dashRows.forEach(r=>{const k=r.store_id+'|'+(r.point||'');const d=days[r.order_date]=days[r.order_date]||{};const c=d[k]||(d[k]={total_amount:0,archived:0});c.total_amount+=Number(r.total_amount||0);c.archived+=Number(r.archived||0);});const dk=Object.keys(days).sort();
   $('#dDaily').innerHTML=`<thead><tr><th>일자</th>${units.map(u=>`<th>${esc(u.name)}</th>`).join('')}<th>합계</th></tr></thead><tbody>${dk.map(d=>{let t=0;const cells=units.map(u=>{const v=Number(days[d][u.key]?.total_amount||0);t+=v;return `<td class="r">${v?won(v):'-'}</td>`}).join('');return `<tr><td>${d}(${dayKo(d)})${Object.values(days[d]).some(r=>r.archived)?' <span class="pill">보관</span>':''}</td>${cells}<td class="r"><b>${won(t)}</b></td></tr>`}).join('')||'<tr><td colspan="99" class="hint">기간 내 내역 없음</td></tr>'}</tbody>`;}
@@ -381,16 +385,23 @@ $('#cCsv').onclick=()=>{const h=['접수번호','신청일시','카페','운항�
   const body=cRows.map(r=>[r.receipt_no,cWhen(r),cNm(r.cafe),r.sail_date,C_T[r.voyage],/^[=+\-@]/.test(r.name||'')?"'"+r.name:r.name,telF(r.phone),r.pax,r.unit_price,r.total_amount,r.status].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='커피크루즈_예약신청.csv';a.click();};
 
+/* ---------- 커피크루즈(일반 고객) → 현황·이용내역 합산. 가평크루즈 매출, 본인부담 100%, 외상 0. 일자 = 운항일 ---------- */
+const CF_ORG='일반카페(커피크루즈)';
+const cfStore=()=>stores.find(s=>s.code==='gapyeong-cruise');
+const cfRow=b=>({id:'c'+b.id,coffee:b,receipt_no:b.receipt_no,order_date:b.sail_date,submitted_at:b.created_at,store_id:cfStore()?.id,org_name:CF_ORG,staff_name:b.name||'',relation:'일반',use_type:'커피크루즈',voyage:b.voyage,pax:b.pax,phone:b.phone,total_amount:b.total_amount,self_pay:b.total_amount,credit_amt:0,credit_org:'',status:b.status==='취소'?'취소':b.paid_at?'결제완료':'미결제'});
+async function cfFetch(from,to){if(!canCoffee()||!cfStore())return[];const {data,error}=await sb.from('coffee_bookings').select('*').gte('sail_date',from).lte('sail_date',to).order('id');if(error)throw error;return data||[];}
+
 /* ---------- 이용내역 ---------- */
 $$('[data-lq]').forEach(b=>b.onclick=()=>{const [a,c]=range(b.dataset.lq);$('#lFrom').value=a;$('#lTo').value=c;loadList();});
 $('#lLoad').onclick=loadList;let rows=[],allRows=[],lOrg='';   // allRows: 조회 결과 전체, rows: 소속기관 칩 적용 후(표·CSV·PDF·재단대장 모두 rows 기준)
 const orgKey=r=>String(r.org_name||'').replace(/\s+/g,'');
 function applyOrg(){lOrg=$('#lOrgSel').value;rows=lOrg?allRows.filter(r=>orgKey(r)===lOrg):allRows.slice();renderList();syncFnd();}
 $('#lOrgSel').onchange=applyOrg;
-async function loadList(){const from=$('#lFrom').value,to=$('#lTo').value;
+let lSeq=0;async function loadList(){const seq=++lSeq;const from=$('#lFrom').value,to=$('#lTo').value;
   let q=sb.from('orders').select('*,order_items(menu_name,qty,unit_price,amount)').gte('order_date',from).lte('order_date',to).order('order_date').order('id');
   const [lsid,lpt]=String($('#lStore').value||'').split('|');const lgrp=isAdmin()?$('#lGrp').value:'';if(isAdmin()&&lsid)q=q.eq('store_id',lsid);else if(lgrp)q=q.in('store_id',stores.filter(s=>grpOf(s)===lgrp).map(s=>s.id).concat([-1]));if(isAdmin()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
-  const {data,error}=await q.limit(5000);if(error){toast(error.message,true);return;}allRows=data||[];
+  const {data,error}=await q.limit(5000);if(seq!==lSeq)return;if(error){toast(error.message,true);return;}allRows=data||[];
+  {const cs=cfStore()?.id,st=$('#lStatus').value;if(cs&&(isAdmin()?(!lsid||+lsid===cs)&&(!lgrp||lgrp==='cruise'):me.store_id===cs)){try{const cf=(await cfFetch(from,to)).map(cfRow).filter(r=>!st||r.status===st);if(seq!==lSeq)return;allRows=allRows.concat(cf).sort((a,b)=>a.order_date<b.order_date?-1:a.order_date>b.order_date?1:0);}catch(e){if(seq!==lSeq)return;toast('커피크루즈: '+e.message,true);}}}
   {const sid=isAdmin()?lsid:me.store_id;const lp=isAdmin()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):(lgrp?GRP_NM[lgrp]+' 전체':'전체 영업장'))+' 이용내역';}applyOrg();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
@@ -408,25 +419,27 @@ function syncPoint(){const sid=isAdmin()?null:me.store_id;const pts=sid?storePoi
 const utLabel=u=>u==='MD'?'MD(굿즈샵)':u;
 /* 주문서의 "실제 이용객"(본인이 아닌 관계일 때 적는 이름·소속). 비고에 "실제 이용객: 이름 (소속)" 으로 저장돼 있다 */
 const actOf=r=>{const m=/실제 이용객:\s*([^·]*)/.exec(r.note||'');if(!m)return{name:'',org:''};const t=m[1].trim();const k=t.endsWith(')')?t.lastIndexOf(' ('):-1;return k<0?{name:t,org:''}:{name:t.slice(0,k).trim(),org:t.slice(k+2,-1).trim()};};
-const itemsText=r=>r.use_type?[utLabel(r.use_type),r.voyage?r.voyage+'항차':'',r.pax?r.pax+'명':''].filter(Boolean).join(' · '):(r.order_items||[]).map(i=>`${i.menu_name}×${i.qty}`).join(', ');
+const itemsText=r=>r.use_type?[utLabel(r.use_type),r.voyage?r.voyage+'항차':'',r.pax&&!r.coffee?r.pax+'명':'',r.coffee?cNm(r.coffee.cafe):''].filter(Boolean).join(' · '):(r.order_items||[]).map(i=>`${i.menu_name}×${i.qty}`).join(', ');
 const amt=v=>v==null?'<span class="pill">미입력</span>':won(v);
-const canAmount=r=>r.status!=='청구완료'&&r.status!=='취소'&&isCruiseStore(r.store_id)&&(isMaster()||me.store_id===r.store_id);
+const canAmount=r=>!r.coffee&&r.status!=='청구완료'&&r.status!=='취소'&&isCruiseStore(r.store_id)&&(isMaster()||me.store_id===r.store_id);
 function cruiseSelf(r,total,pax,ut){const st=storeMap[r.store_id]||{};if(ut==='크루즈 승선'&&st.self_pay_per_pax)return Math.min(total,st.self_pay_per_pax*Math.max(1,pax||1));return total-Math.round(total*Number(st.discount_rate||0.5));}
 function renderList(){const act=rows.filter(r=>r.status!=='취소');const s=k=>act.reduce((a,r)=>a+Number(r[k]||0),0);
   $('#lKpi').innerHTML=`<div><small>건수</small><b>${act.length}건</b></div><div><small>이용금액</small><b>${won(s('total_amount'))}원</b></div><div class="g"><small>본인부담</small><b>${won(s('self_pay'))}원</b></div><div class="a"><small>외상액</small><b>${won(s('credit_amt'))}원</b></div><div><small>취소</small><b>${rows.length-act.length}건</b></div>${act.some(r=>r.total_amount==null)?`<div class="a"><small>금액 미입력</small><b>${act.filter(r=>r.total_amount==null).length}건</b></div>`:''}`;
   $('#lCount').textContent=rows.length+'건';$('#lBulk').hidden=!isMaster();
-  const actHtml=r=>{const c=r.status==='취소';const act=[];if(isManager())return act;   // 관리자(보기 전용): 처리 버튼 없음if(canAmount(r))act.push(`<button class="btn sm primary" data-a="amount" data-id="${r.id}">${r.total_amount==null?'금액입력':'금액수정'}</button>`);if(r.status==='접수'||r.status==='금액확정')act.push(`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);
+  const actHtml=r=>{const c=r.status==='취소';const act=[];if(isManager())return act;   /* 관리자(보기 전용): 처리 버튼 없음 */
+     if(r.coffee){if(!canCoffee())return act;if(!c)act.push(r.status==='결제완료'?`<button class="btn sm" data-a="unpay" data-id="${r.id}">미결제로</button>`:`<button class="btn sm primary" data-a="pay" data-id="${r.id}">결제완료</button>`);act.push(c?`<button class="btn sm" data-a="reopen" data-id="${r.id}">복원</button>`:`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);if(c&&isMaster())act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);return act;}
+     if(canAmount(r))act.push(`<button class="btn sm primary" data-a="amount" data-id="${r.id}">${r.total_amount==null?'금액입력':'금액수정'}</button>`);if(r.status==='접수'||r.status==='미결제'||r.status==='금액확정')act.push(`<button class="btn sm danger" data-a="cancel" data-id="${r.id}">취소</button>`);
     if(c)act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">복원</button>`);
     if(isMaster()){if((r.status==='접수'||r.status==='금액확정')&&r.total_amount!=null)act.push(`<button class="btn sm" data-a="done" data-id="${r.id}">청구완료</button>`);if(r.status==='청구완료')act.push(`<button class="btn sm" data-a="reopen" data-id="${r.id}">접수로</button>`);if(!r.use_type)act.push(`<button class="btn sm" data-a="edit" data-id="${r.id}">수정</button>`);act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);}
     else if(r.status!=='청구완료'&&me.store_id===r.store_id)act.push(`<button class="btn sm danger" data-a="del" data-id="${r.id}">삭제</button>`);return act;};
   $('#lBody').innerHTML=rows.map(r=>{const c=r.status==='취소';const items=esc(itemsText(r));const act=actHtml(r);
-    return `<tr class="${c?'cancel':''}"><td class="adm" ${isMaster()?'':'hidden'}><input type="checkbox" class="lck" value="${r.id}"></td><td>${esc(r.receipt_no)}</td><td>${r.order_date}</td><td>${fmtT(r.submitted_at)}</td><td>${esc(sName(r))}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td style="white-space:nowrap;text-align:center">${(a=>a.name?esc(a.name)+(a.org?'<br><small>('+esc(a.org)+')</small>':''):'')(actOf(r))}</td><td class="items">${items}</td><td class="r strike">${amt(r.total_amount)}</td><td class="r strike">${amt(r.self_pay)}</td><td class="r strike">${amt(r.credit_amt)}</td><td>${esc(r.credit_org||'')}</td><td><span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span></td><td style="white-space:nowrap">${act.join(' ')}</td></tr>`;}).join('')||'<tr><td colspan="16" class="hint">기간 내 내역 없음</td></tr>';
-  $('#lFoot').innerHTML=rows.length?`<tr class="tot"><td colspan="${isAdmin()?10:9}" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td colspan="3"></td></tr>`:'';
+    return `<tr class="${c?'cancel':''}"><td class="adm" ${isMaster()?'':'hidden'}>${r.coffee?'':`<input type="checkbox" class="lck" value="${r.id}">`}</td><td>${esc(r.receipt_no)}</td><td>${r.order_date}</td><td>${r.coffee?`<small>신청 ${cWhen(r.coffee).slice(0,5)}</small><br>`:''}${fmtT(r.submitted_at)}</td><td>${esc(sName(r))}</td><td class="l">${esc(r.org_name)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.relation)}</td><td style="white-space:nowrap">${r.phone?telF(r.phone):''}</td><td>${r.pax||''}</td><td style="white-space:nowrap;text-align:center">${(a=>a.name?esc(a.name)+(a.org?'<br><small>('+esc(a.org)+')</small>':''):'')(actOf(r))}</td><td class="items">${items}</td><td class="r strike">${amt(r.total_amount)}</td><td class="r strike">${amt(r.self_pay)}</td><td class="r strike">${amt(r.credit_amt)}</td><td>${esc(r.credit_org||'')}</td><td><span class="pill ${r.status==='청구완료'||r.status==='금액확정'||r.status==='결제완료'?'done':c?'cancel':r.status==='미결제'?'unpaid':''}">${r.status}</span></td><td class="lact">${act.join(' ')}</td></tr>`;}).join('')||'<tr><td colspan="18" class="hint">기간 내 내역 없음</td></tr>';
+  $('#lFoot').innerHTML=rows.length?`<tr class="tot"><td colspan="${isAdmin()?12:11}" class="l">합계 (취소 제외)</td><td class="r">${won(s('total_amount'))}</td><td class="r">${won(s('self_pay'))}</td><td class="r">${won(s('credit_amt'))}</td><td colspan="3"></td></tr>`:'';
   // 휴대폰 카드 보기(700px 이하) — 같은 rows·같은 처리 버튼
-  const openIds=new Set([...$$('#lCards .lcard.open')].map(e=>+e.dataset.id));
-  $('#lCards').innerHTML=rows.length?rows.map(r=>{const c=r.status==='취소';const a=actOf(r);const pill=`<span class="pill ${r.status==='청구완료'||r.status==='금액확정'?'done':c?'cancel':''}">${r.status}</span>`;
+  const openIds=new Set([...$$('#lCards .lcard.open')].map(e=>/^c/.test(e.dataset.id)?e.dataset.id:+e.dataset.id));
+  $('#lCards').innerHTML=rows.length?rows.map(r=>{const c=r.status==='취소';const a=actOf(r);const pill=`<span class="pill ${r.status==='청구완료'||r.status==='금액확정'||r.status==='결제완료'?'done':c?'cancel':r.status==='미결제'?'unpaid':''}">${r.status}</span>`;
     return `<div class="lcard${c?' cancel':''}${openIds.has(r.id)?' open':''}" data-id="${r.id}"><div class="h"><b>${esc(r.receipt_no)}</b><small>${r.order_date.slice(5)} ${fmtT(r.submitted_at)}</small>${pill}</div>
-<div class="m"><b>${esc(r.staff_name)}</b> (${esc(r.relation)})${isAdmin()?' · '+esc(sName(r)):''}<div class="org">${esc(r.org_name)}</div></div><div class="it">${esc(itemsText(r))}</div>
+<div class="m"><b>${esc(r.staff_name)}</b> (${esc(r.relation)})${isAdmin()?' · '+esc(sName(r)):''}<div class="org">${esc(r.org_name)}</div>${r.coffee?`<a href="tel:${esc(r.phone)}">${telF(r.phone)}</a> · ${r.pax}명`:''}</div><div class="it">${esc(itemsText(r))}</div>
 <div class="f"><b class="strike">${amt(r.total_amount)}</b><span class="acts"><button type="button" class="more" data-more="${r.id}">${openIds.has(r.id)?'접기 ▲':'상세 ▼'}</button>${actHtml(r).join('')}</span></div>
 <div class="d"><div><span>본인부담</span><span>${amt(r.self_pay)}</span></div><div><span>외상액(청구)</span><span>${amt(r.credit_amt)}${r.credit_org?' · '+esc(r.credit_org):''}</span></div>${a.name?`<div><span>실제 이용객</span><span>${esc(a.name)}${a.org?' ('+esc(a.org)+')':''}</span></div>`:''}${r.takeout?'<div><span>포장</span><span>테이크아웃</span></div>':''}${r.use_type?`<div><span>이용구분</span><span>${esc(utLabel(r.use_type))}${r.voyage?' · '+r.voyage+'항차 '+r.pax+'명':''}</span></div>`:''}${c&&r.cancelled_by?`<div><span>취소</span><span>${esc(r.cancelled_by)}</span></div>`:''}</div></div>`;}).join('')+`<div class="hint" style="margin-top:8px">합계(취소 제외) ${won(s('total_amount'))}원 · 외상 ${won(s('credit_amt'))}원</div>`:'<div class="hint" style="margin-top:10px">조회 결과가 없습니다.</div>';}
 $('#lCards').onclick=e=>{const m=e.target.closest('button[data-more]');if(m){const c=m.closest('.lcard');c.classList.toggle('open');m.textContent=c.classList.contains('open')?'접기 ▲':'상세 ▼';return;}const b=e.target.closest('button[data-a]');if(b)$('#lBody').onclick(e);};
@@ -439,7 +452,8 @@ $('#lAuto').onchange=()=>{if($('#lAuto').checked&&!lIsToday()){const [a,c]=range
 $('#lFrom').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});$('#lTo').addEventListener('change',()=>{if(!lIsToday())$('#lAuto').checked=false;lAutoSync();});
 $$('[data-lq]').forEach(b=>b.addEventListener('click',()=>setTimeout(lAutoSync,0)));
 $('#lAll').onchange=e=>$$('.lck').forEach(c=>c.checked=e.target.checked);
-$('#lBody').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.dataset.id,a=b.dataset.a,r=rows.find(x=>x.id===id);
+$('#lBody').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const cf=/^c/.test(b.dataset.id),id=cf?b.dataset.id:+b.dataset.id,a=b.dataset.a,r=rows.find(x=>x.id===id);
+  if(cf){const cid=r.coffee.id;try{if((a==='cancel'||a==='del')&&!confirm(`${a==='cancel'&&r.coffee.paid_at?'결제완료된 건입니다. 환불 여부를 확인하세요.\n':''}${r.receipt_no} 커피크루즈 신청을 ${a==='del'?'영구 삭제':'취소 처리'}할까요?`))return;const t=sb.from('coffee_bookings');const res=await (a==='del'?t.delete():t.update(a==='pay'?{paid_at:new Date().toISOString(),paid_by:me.name}:a==='unpay'?{paid_at:null,paid_by:null}:a==='cancel'?{status:'취소',cancelled_by:me.name,cancelled_at:new Date().toISOString()}:{status:'접수',cancelled_by:null,cancelled_at:null})).eq('id',cid).select('id');if(res.error)throw res.error;if(!res.data?.length)throw new Error('처리 권한이 없습니다.');toast('처리되었습니다.');loadList();}catch(err){toast(err.message,true);}return;}
   try{
     if(a==='cancel'){if(!confirm(`${r.receipt_no} 건을 취소 처리할까요?`))return;await upd(id,{status:'취소',cancelled_by:me.name,cancelled_at:new Date().toISOString()});}
     else if(a==='reopen'){await upd(id,{status:r.total_amount!=null&&r.use_type?'금액확정':'접수',cancelled_by:null,cancelled_at:null});}
@@ -479,8 +493,8 @@ function editOrder(r){if(r.use_type)return amountForm(r);modal(`<h2>내역 수�
   $('#eTot').oninput=()=>{const t=+$('#eTot').value||0;const rate=Number(storeMap[r.store_id]?.discount_rate||0.5);const c=Math.round(t*rate);$('#eCr').value=c;$('#eSelf').value=t-c;};
   $('#eSave').onclick=async()=>{const t=+$('#eTot').value,s=+$('#eSelf').value,c=+$('#eCr').value;if(s+c!==t){$('#eErr').textContent='본인부담 + 외상액 = 이용금액이어야 합니다.';return;}
     try{await upd(r.id,{org_name:$('#eOrg').value.trim(),staff_name:$('#eName').value.trim(),relation:$('#eRel').value,credit_org:$('#eCredit').value.trim()||null,total_amount:t,self_pay:s,credit_amt:c,note:$('#eNote').value.trim()||null});closeModal();toast('저장되었습니다.');loadList();}catch(e){$('#eErr').textContent=e.message;}};}
-$('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','소속기관','성명','관계','실제 이용객','실제 이용객 소속','주문내역','이용금액','본인부담','외상액','청구처','상태'];
-  const body=rows.map(r=>[r.receipt_no,r.order_date,fmtT(r.submitted_at),sName(r),r.org_name,r.staff_name,r.relation,actOf(r).name,actOf(r).org,itemsText(r),r.total_amount,r.self_pay,r.credit_amt,r.credit_org||'',r.status].map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;}).join(','));
+$('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','소속기관','성명','관계','연락처','인원','실제 이용객','실제 이용객 소속','주문내역','이용금액','본인부담','외상액','청구처','상태'];
+  const body=rows.map(r=>[r.receipt_no,r.order_date,fmtT(r.submitted_at),sName(r),r.org_name,r.staff_name,r.relation,r.phone?telF(r.phone):'',r.pax||'',actOf(r).name,actOf(r).org,itemsText(r),r.total_amount,r.self_pay,r.credit_amt,r.credit_org||'',r.status].map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;}).join(','));
   const blob=new Blob(['﻿'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`임직원할인_이용내역_${$('#lFrom').value}_${$('#lTo').value}.csv`;a.click();};
 /* 재단이용대장(효정글로벌통일재단 제출 양식) — 마리나카페·효정카페·효정라운지카페에서만. 소속기관=효정글로벌통일재단, 취소 제외 */
 const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe','hyojeong-cafe-1f'];
@@ -517,8 +531,8 @@ $('#lFnd').onclick=async()=>{const t=fndTarget();if(!t){toast('마리나카페·
 $('#lPdf').onclick=()=>{if(!rows.length){toast('내역이 없습니다.',true);return;}const from=$('#lFrom').value,to=$('#lTo').value;
   const act=rows.filter(r=>r.status!=='취소');const s=k=>act.reduce((a,r)=>a+Number(r[k]||0),0);
   const by={};act.forEach(r=>{const k=r.store_id+'|'+(r.point||'');const o=by[k]||(by[k]={name:sName(r),n:0,t:0,sp:0,c:0});o.n++;o.t+=r.total_amount||0;o.sp+=r.self_pay||0;o.c+=r.credit_amt||0;});
-  const byOrg={};act.forEach(r=>{const k=r.credit_org||r.org_name;const o=byOrg[k]||(byOrg[k]={n:0,c:0});o.n++;o.c+=r.credit_amt||0;});
-  const html=`<h1>영업장 임직원 할인 이용내역 보고</h1><div class="meta">${esc($('#lTitle').textContent)} · 기간 ${from} ~ ${to} · 출력 ${today()} · 작성 ${esc(me.name)}</div>
+  const byOrg={};act.filter(r=>!r.coffee).forEach(r=>{const k=r.credit_org||r.org_name;const o=byOrg[k]||(byOrg[k]={n:0,c:0});o.n++;o.c+=r.credit_amt||0;});
+  const html=`<h1>영업장 임직원 할인 이용내역 보고${rows.some(r=>r.coffee)?' (커피크루즈 일반 고객 포함)':''}</h1><div class="meta">${esc($('#lTitle').textContent)} · 기간 ${from} ~ ${to} · 출력 ${today()} · 작성 ${esc(me.name)}</div>
   <div class="kpi"><div><small>건수</small><b>${act.length}건</b></div><div><small>이용금액</small><b>${won(s('total_amount'))}원</b></div><div><small>본인부담</small><b>${won(s('self_pay'))}원</b></div><div><small>외상(청구)액</small><b>${won(s('credit_amt'))}원</b></div></div>
   <div class="sec">영업장별 합계</div><table class="tbl"><thead><tr><th>영업장</th><th>건수</th><th>이용금액</th><th>본인부담</th><th>외상액</th></tr></thead><tbody>${Object.values(by).map(o=>`<tr><td class="l">${esc(o.name)}</td><td>${o.n}</td><td class="r">${won(o.t)}</td><td class="r">${won(o.sp)}</td><td class="r">${won(o.c)}</td></tr>`).join('')}</tbody></table>
   <div class="sec">청구처별 외상액</div><table class="tbl"><thead><tr><th>청구처</th><th>건수</th><th>외상액</th></tr></thead><tbody>${Object.entries(byOrg).map(([k,o])=>`<tr><td class="l">${esc(k)}</td><td>${o.n}</td><td class="r">${won(o.c)}</td></tr>`).join('')}</tbody></table>
