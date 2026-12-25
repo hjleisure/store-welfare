@@ -75,8 +75,8 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
   var API='https://brtahiuisvfmlhelvewx.supabase.co/rest/v1/rpc/coffee_book',KEY='sb_publishable_vSUu50xdaRpYA8IY8R51gg_zqy44tZD';
   var $=function(i){return document.getElementById(i)},T={1:'1항차 13:30 - 14:50',2:'2항차 15:50 - 17:10'},MAX=50;
   var cafe=(new URLSearchParams(location.search).get('cafe')||'').toUpperCase(),trip=false,voy=0,pax=1,busy=false;
-  if(!/^[A-M]$/.test(cafe)){$('bad').hidden=false;return;}
-  $('cafe').textContent={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페',F:'골든트리',G:'포포팩토리',H:'로스터리카페 라베',I:'카페 목련',J:'송이커피',K:'마장리카페',L:'Kiji',M:'CAFE FLAT'}[cafe];$('cafe').hidden=false;$('frm').hidden=false;
+  if(!/^[A-N]$/.test(cafe)){$('bad').hidden=false;return;}
+  $('cafe').textContent={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페',F:'골든트리',G:'포포팩토리',H:'로스터리카페 라베',I:'카페 목련',J:'송이커피',K:'마장리카페',L:'Kiji',M:'CAFE FLAT',N:'CU 김유정역점'}[cafe];$('cafe').hidden=false;$('frm').hidden=false;
   var nm=function(){return $('nm').value.replace(/\s+/g,' ').trim()};$('nm').oninput=function(){bad='';sync();};
   var tel=function(){var v=$('tel').value.replace(/\D/g,'');return /^82/.test(v)?v.replace(/^820?/,'0'):v;};
   var END={1:Date.parse('2027-01-01T13:30:00+09:00'),2:Date.parse('2027-01-01T15:50:00+09:00')},shut=function(v){return Date.now()>=END[v]},bad='',left=false;

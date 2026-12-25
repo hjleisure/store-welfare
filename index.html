@@ -169,7 +169,7 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 <section class="tab" id="tab-list"><div class="card">
   <div class="row between"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 id="lTitle" style="margin:0">이용내역</h2><label class="auto" id="lAutoWrap" title="「오늘」 조회 중일 때 60초마다 자동으로 다시 불러옵니다"><input type="checkbox" id="lAuto"> 자동 새로고침 <span class="dot"></span><small id="lAutoT"></small></label></div>
     <div class="row"><label class="f" id="lGrpWrap">대분류<select id="lGrp"><option value="">전체</option><option value="menu">F&amp;B</option><option value="goods">소매</option><option value="saejeongwon">새정원</option><option value="cruise">크루즈</option></select></label><label class="f" id="lStoreWrap">영업장<select id="lStore"><option value="">전체</option></select></label><label class="f" id="lPointWrap" hidden>층<select id="lPoint"><option value="">전체</option></select></label>
-      <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option><option value="일반카페(커피크루즈)">일반카페(커피크루즈)</option></select></label>
+      <label class="f">소속기관<select id="lOrgSel"><option value="">전체</option><option value="HJ천주천보수련원">HJ천주천보수련원</option><option value="효정글로벌통일재단">효정글로벌통일재단</option><option value="일반 제휴처(커피크루즈)">일반 제휴처(커피크루즈)</option></select></label>
       <label class="f">시작<input type="date" id="lFrom"></label><label class="f">종료<input type="date" id="lTo"></label>
       <label class="f">상태<select id="lStatus"><option value="">전체</option><option>접수</option><option>미결제</option><option>결제완료</option><option>금액확정</option><option>청구완료</option><option>취소</option></select></label>
       <button class="btn sm" data-lq="day">오늘</button><button class="btn sm" data-lq="month">이번 달</button><button class="btn primary" id="lLoad">조회</button></div></div>
@@ -185,7 +185,7 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 <!-- 커피크루즈(일반 고객 예약신청 — 임직원 할인과 별도 집계) -->
 <section class="tab" id="tab-coffee"><div class="card">
   <div class="row between"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 style="margin:0">가평크루즈 · 커피크루즈 예약신청</h2><label class="auto on" id="cAutoWrap" title="이 화면을 보고 있는 동안 60초마다 다시 불러옵니다"><input type="checkbox" id="cAuto" checked> 자동 새로고침 <span class="dot"></span><small id="cAutoT">60초마다</small></label></div>
-    <div class="row"><label class="f">카페<select id="cCafe"><option value="">전체</option><option value="A">자잠157 베이커리카페</option><option value="B">커피먹는 호랑이</option><option value="C">몽베르뉴 가평본점</option><option value="D">THEㄱㅏㅇ</option><option value="E">코미호미카페</option><option value="F">골든트리</option><option value="G">포포팩토리</option><option value="H">로스터리카페 라베</option><option value="I">카페 목련</option><option value="J">송이커피</option><option value="K">마장리카페</option><option value="L">Kiji</option><option value="M">CAFE FLAT</option></select></label>
+    <div class="row"><label class="f">카페<select id="cCafe"><option value="">전체</option><option value="A">자잠157 베이커리카페</option><option value="B">커피먹는 호랑이</option><option value="C">몽베르뉴 가평본점</option><option value="D">THEㄱㅏㅇ</option><option value="E">코미호미카페</option><option value="F">골든트리</option><option value="G">포포팩토리</option><option value="H">로스터리카페 라베</option><option value="I">카페 목련</option><option value="J">송이커피</option><option value="K">마장리카페</option><option value="L">Kiji</option><option value="M">CAFE FLAT</option><option value="N">CU 김유정역점</option></select></label>
       <label class="f">항차<select id="cVoy"><option value="">전체</option><option value="1">1항차</option><option value="2">2항차</option></select></label>
       <label class="f">상태<select id="cSt"><option value="">전체</option><option>접수</option><option>취소</option></select></label>
       <button class="btn primary" id="cLoad">새로고침</button><button class="btn" id="cCsv">CSV</button></div></div>
@@ -361,7 +361,7 @@ $('#dPdf').onclick=()=>{const from=$('#dFrom').value,to=$('#dTo').value;
 
 /* ---------- 커피크루즈 예약신청 (coffee_bookings) — 마스터·관리자·가평크루즈 담당자 ---------- */
 const canCoffee=()=>isAdmin()||myStore()?.code==='gapyeong-cruise';
-const C_N={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페',F:'골든트리',G:'포포팩토리',H:'로스터리카페 라베',I:'카페 목련',J:'송이커피',K:'마장리카페',L:'Kiji',M:'CAFE FLAT'},cNm=k=>C_N[k]||k;let cAll=[],cRows=[];const C_T={1:'1항차 13:30',2:'2항차 15:50'},telF=p=>String(p).replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
+const C_N={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페',F:'골든트리',G:'포포팩토리',H:'로스터리카페 라베',I:'카페 목련',J:'송이커피',K:'마장리카페',L:'Kiji',M:'CAFE FLAT',N:'CU 김유정역점'},cNm=k=>C_N[k]||k;let cAll=[],cRows=[];const C_T={1:'1항차 13:30',2:'2항차 15:50'},telF=p=>String(p).replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
 const cWhen=r=>{const d=new Date(r.created_at);return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+fmtT(r.created_at);};
 async function loadCoffee(){if(!canCoffee())return;
   const {data,error}=await sb.from('coffee_bookings').select('*').order('id',{ascending:false});if(error){toast(error.message,true);return;}cAll=data||[];renderCoffee();}
@@ -386,7 +386,7 @@ $('#cCsv').onclick=()=>{const h=['접수번호','신청일시','카페','운항�
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='커피크루즈_예약신청.csv';a.click();};
 
 /* ---------- 커피크루즈(일반 고객) → 현황·이용내역 합산. 가평크루즈 매출, 본인부담 100%, 외상 0. 일자 = 운항일 ---------- */
-const CF_ORG='일반카페(커피크루즈)';
+const CF_ORG='일반 제휴처(커피크루즈)';
 const cfStore=()=>stores.find(s=>s.code==='gapyeong-cruise');
 const cfRow=b=>({id:'c'+b.id,coffee:b,receipt_no:b.receipt_no,order_date:b.sail_date,submitted_at:b.created_at,store_id:cfStore()?.id,org_name:CF_ORG,staff_name:b.name||'',relation:'일반',use_type:'커피크루즈',voyage:b.voyage,pax:b.pax,phone:b.phone,total_amount:b.total_amount,self_pay:b.total_amount,credit_amt:0,credit_org:'',status:b.status==='취소'?'취소':b.paid_at?'결제완료':'미결제'});
 async function cfFetch(from,to){if(!canCoffee()||!cfStore())return[];const {data,error}=await sb.from('coffee_bookings').select('*').gte('sail_date',from).lte('sail_date',to).order('id');if(error)throw error;return data||[];}
