@@ -34,6 +34,17 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 .err{min-height:20px;margin:8px 0 0;font-size:14px;font-weight:600;color:#C0392B}.go{margin-top:4px}
 .tel a{text-decoration:none}.two>div{flex:1 1 0;min-width:0}.two>div+div{flex-grow:1.15}.two .l{display:block}
 .ov{position:fixed;inset:0;background:rgba(14,33,64,.55);display:flex;align-items:center;justify-content:center;padding:18px}.pbox{background:#fff;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;font-size:15px;line-height:1.6}.pbox h2{margin:0 0 8px;font-size:18px;color:#162E54}.pbox dt{font-weight:700;margin-top:8px}.pbox dd{margin:0;color:#475569}
+/* 2026-12-25 UX 개선: 화면 높이 축소, 안내 문구 자리 고정, 테두리 진하게 */
+.top{padding:7px 18px}main{padding-top:10px}h1{font-size:21px;margin:0}.sub{margin:0 0 4px}
+.l{margin:9px 0 5px}.o{padding:8px 6px;border-color:#7C8DA3;min-height:46px}.o small{margin-top:1px}.o:disabled{background:#EEF2F6;border-color:#CBD5E1;color:#64748B;cursor:default}
+.in{height:46px;border-color:#7C8DA3}.st .b{height:46px;border-color:#7C8DA3}.ck{border-color:#7C8DA3;padding:9px 14px;min-height:46px}
+.paxr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 8px;margin-top:10px}.paxr .l{margin:0;white-space:nowrap}.paxr .st{gap:7px}.paxr .st .b{width:48px}.paxr .st .b.n{width:56px}
+.pv{padding:13px 0 13px 8px;margin-top:-13px;margin-bottom:-13px}
+.err{height:38px;min-height:0;margin:5px 0;line-height:19px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:#475569}.err.bad{color:#C0392B}
+.go{margin-top:0;height:52px}
+.done{padding-top:10px}.done .ok{width:36px;height:36px;margin-bottom:3px}.done .ok svg{width:22px;height:22px}.no{margin:8px 0;padding:5px;border-color:#7C8DA3}.no b{font-size:28px;line-height:1.3}.t{border-color:#7C8DA3;padding:3px 16px}.t div{padding:5px 0}
+.cap{margin:7px 0 0;background:#FFF6DD;border:1px solid #E0C068;border-radius:10px;padding:7px 8px;font-size:14px;line-height:1.4;color:#5A4100}.cap b{display:block;font-size:15px}
+.done .tel{margin-top:8px;padding:10px 12px}.done .tel p{margin-bottom:7px;font-size:15px;line-height:1.4}.done .tel a{padding:11px 6px}
 </style>
 </head>
 <body><div class="wrap">
@@ -42,14 +53,14 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 <main id="frm" hidden>
 <h1>커피크루즈 예약신청</h1><p class="sub">커피 오마카세 특별운항 · 1월 1일</p>
 <div class="l">1. 크루즈 승선 <i>*</i></div><button type="button" class="o" id="trip" style="width:100%" aria-pressed="false">커피 오마카세 특별운항 (1/1)</button>
-<div class="l">2. 시간 선택 <i>*</i></div><div class="r"><button type="button" class="o" data-v="1" aria-pressed="false">1항차<small>13:30 - 14:50</small></button><button type="button" class="o" data-v="2" aria-pressed="false">2항차<small>15:50 - 17:10</small></button></div>
-<div class="r two"><div><label class="l" for="nm">3. 예약자 성함 <i>*</i></label><input class="in" id="nm" type="text" maxlength="20" autocomplete="off" placeholder="대표 1명"></div><div><label class="l" for="tel">4. 연락처 <i>*</i></label><input class="in" id="tel" type="tel" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="숫자 11자리"></div></div>
-<div class="l">5. 탑승 인원 <i>*</i></div><div class="st"><button type="button" class="b" id="minus" aria-label="인원 줄이기">−</button><div class="b n" id="pax" aria-live="polite">1</div><span>명</span><button type="button" class="b" id="plus" aria-label="인원 늘리기">+</button></div>
+<div class="l">2. 시간 선택 <i>*</i></div><div class="r"><button type="button" class="o" data-v="1" aria-pressed="false">1항차<small data-t="13:30 - 14:50">13:30 - 14:50</small></button><button type="button" class="o" data-v="2" aria-pressed="false">2항차<small data-t="15:50 - 17:10">15:50 - 17:10</small></button></div>
+<div class="r two"><div><label class="l" for="nm">3. 예약자 성함 <i>*</i></label><input class="in" id="nm" type="text" maxlength="20" autocomplete="off" placeholder="대표 1명"></div><div><label class="l" for="tel">4. 연락처 <i>*</i></label><input class="in" id="tel" type="tel" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="숫자 11자리"></div></div>
+<div class="paxr"><div class="l">5. 탑승 인원 <i>*</i></div><div class="st"><button type="button" class="b" id="minus" aria-label="인원 줄이기">−</button><div class="b n" id="pax" aria-live="polite">1</div><span>명</span><button type="button" class="b" id="plus" aria-label="인원 늘리기">+</button></div></div>
 <div class="l">6. 개인정보 동의 <i>*</i></div><label class="ck"><input type="checkbox" id="agree"><span class="bx"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>수집·이용에 동의합니다<button type="button" class="pv" id="pv">내용 보기</button></label>
-<div class="err" id="err" role="alert"></div>
+<div class="err" id="err" role="status" aria-live="polite"></div>
 <button type="button" class="go" id="go" disabled>신청하기</button>
 </main>
-<main id="done" class="done" hidden><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>예약신청이 접수되었습니다</h1><p class="sub">이 화면을 캡처해 두세요</p>
+<main id="done" class="done" hidden><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>예약신청이 접수되었습니다</h1><div class="cap"><b>지금 이 화면을 캡처해 주세요</b>화면을 닫거나 새로고침하면 다시 볼 수 없습니다.</div>
 <div class="no"><small>접수번호</small><b id="rNo"></b></div>
 <div class="t"><div><span>상품</span>커피 오마카세 특별운항</div><div><span>날짜</span>1월 1일</div><div><span>시간</span><em id="rV" style="font-style:normal"></em></div><div><span>인원</span><em id="rP" style="font-style:normal"></em></div><div><span>예약자</span><em id="rN" style="font-style:normal"></em></div><div><span>연락처</span><em id="rT" style="font-style:normal"></em></div></div>
 <div class="tel"><p>예약 확인과 요금 안내는<br>매표소로 문의해 주시기 바랍니다.</p><a href="tel:0315850859">가평크루즈 매표소 <b>031-585-0859</b></a></div></main>
@@ -64,30 +75,39 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
   var cafe=(new URLSearchParams(location.search).get('cafe')||'').toUpperCase(),trip=false,voy=0,pax=1,busy=false;
   if(!/^[A-E]$/.test(cafe)){$('bad').hidden=false;return;}
   $('cafe').textContent='카페 '+cafe;$('cafe').hidden=false;$('frm').hidden=false;
-  var nm=function(){return $('nm').value.replace(/\s+/g,' ').trim()};$('nm').oninput=function(){sync();};
-  var tel=function(){return $('tel').value.replace(/\D/g,'')};
+  var nm=function(){return $('nm').value.replace(/\s+/g,' ').trim()};$('nm').oninput=function(){bad='';sync();};
+  var tel=function(){var v=$('tel').value.replace(/\D/g,'');return /^82/.test(v)?v.replace(/^820?/,'0'):v;};
+  var END={1:Date.parse('2027-01-01T13:30:00+09:00'),2:Date.parse('2027-01-01T15:50:00+09:00')},shut=function(v){return Date.now()>=END[v]},bad='',left=false;
+  // 버튼 위 안내: 오류(빨강) → 다음에 입력할 항목(회색)
+  function hint(){
+    if(bad)return[bad,1];if(shut(1)&&shut(2))return['신청이 마감되었습니다.',1];
+    var t=tel();if(t.length>1&&!/^01/.test(t))return['010으로 시작하는 휴대폰 번호를 입력해 주세요.',1];if(t&&left&&t.length<11)return['연락처 11자리를 확인해 주세요. (현재 '+t.length+'자리)',1];
+    if(!trip)return['크루즈 승선을 선택해 주세요.'];if(!voy)return['시간을 선택해 주세요.'];if(!nm())return['예약자 성함을 입력해 주세요.'];if(t.length<11)return['연락처를 입력해 주세요.'];
+    if(!$('agree').checked)return['개인정보 수집·이용에 동의해 주세요.'];return[''];
+  }
   function sync(){
-    $('trip').classList.toggle('on',trip);$('trip').setAttribute('aria-pressed',trip);
-    document.querySelectorAll('[data-v]').forEach(function(b){var on=+b.dataset.v===voy;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    var all=shut(1)&&shut(2);if(all)trip=false;$('trip').disabled=all;$('trip').classList.toggle('on',trip);$('trip').setAttribute('aria-pressed',trip);
+    document.querySelectorAll('[data-v]').forEach(function(b){var x=shut(+b.dataset.v),m=b.querySelector('small');if(x&&voy===+b.dataset.v)voy=0;b.disabled=x;m.textContent=x?'마감':m.dataset.t;var on=+b.dataset.v===voy;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     $('pax').textContent=pax;$('minus').disabled=pax<=1;$('plus').disabled=pax>=MAX;
     $('go').disabled=busy||!(trip&&voy&&nm()&&/^01\d{9}$/.test(tel())&&$('agree').checked);
+    var hh=busy?['']:hint();$('err').textContent=hh[0];$('err').classList.toggle('bad',!!hh[1]);
     $('go').textContent=busy?'신청 중…':'신청하기';
   }
-  $('trip').onclick=function(){trip=!trip;sync();};
-  document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){voy=+b.dataset.v;sync();};});
-  $('tel').oninput=function(){var v=tel().slice(0,11);if(this.value!==v)this.value=v;$('err').textContent=v.length===11&&!/^01/.test(v)?'휴대폰 번호를 확인해 주세요.':'';sync();};
+  $('trip').onclick=function(){trip=!trip;bad='';sync();};
+  document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){voy=+b.dataset.v;bad='';sync();};});
+  $('tel').oninput=function(){var v=tel().slice(0,11);if(this.value!==v)this.value=v;bad='';left=false;sync();};$('tel').onblur=function(){left=true;sync();};
   $('minus').onclick=function(){if(pax>1)pax--;sync();};$('plus').onclick=function(){if(pax<MAX)pax++;sync();};
-  $('agree').onchange=sync;
+  $('agree').onchange=function(){bad='';sync();};
   $('pv').onclick=function(e){e.preventDefault();$('ov').hidden=false;$('pvx').focus();};$('pvx').onclick=function(){$('ov').hidden=true;};
   $('go').onclick=function(){
-    if(busy)return;busy=true;$('err').textContent='';sync();
+    if(busy)return;busy=true;bad='';sync();
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_cafe:cafe,p_voyage:voy,p_name:nm(),p_phone:tel(),p_pax:pax,p_consent:$('agree').checked})})
     .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.code==='P0001'?j.message:'');return j;});})
     .then(function(j){$('rNo').textContent=j.receipt_no;$('rV').textContent=T[j.voyage];$('rP').textContent=j.pax+'명';$('rN').textContent=j.name;$('rT').textContent=j.phone.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');$('frm').hidden=true;$('done').hidden=false;window.scrollTo(0,0);})
-    .catch(function(e){$('err').textContent=(e instanceof TypeError||!e.message)?'접수하지 못했습니다. 다시 시도해 주세요.':e.message;})
+    .catch(function(e){bad=(e instanceof TypeError||!e.message)?'접수하지 못했습니다. 다시 시도해 주세요.':e.message;})
     .then(function(){busy=false;sync();});
   };
-  sync();
+  sync();setInterval(function(){if(!busy&&!$('frm').hidden)sync();},30000);
 })();
 </script>
 </body></html>
