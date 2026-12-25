@@ -45,6 +45,7 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 .done{padding-top:10px}.done .ok{width:36px;height:36px;margin-bottom:3px}.done .ok svg{width:22px;height:22px}.no{margin:8px 0;padding:5px;border-color:#7C8DA3}.no b{font-size:28px;line-height:1.3}.t{border-color:#7C8DA3;padding:3px 16px}.t div{padding:5px 0}
 .cap{margin:7px 0 0;background:#FFF6DD;border:1px solid #E0C068;border-radius:10px;padding:7px 8px;font-size:14px;line-height:1.4;color:#5A4100}.cap b{display:block;font-size:15px}
 .done .tel{margin-top:8px;padding:10px 12px}.done .tel p{margin-bottom:7px;font-size:15px;line-height:1.4}.done .tel a{padding:11px 6px}
+.top{gap:10px}.top img{flex:none}.top span{white-space:nowrap}
 </style>
 </head>
 <body><div class="wrap">
@@ -63,7 +64,7 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
 <main id="done" class="done" hidden><div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>예약신청이 접수되었습니다</h1><div class="cap"><b>지금 이 화면을 캡처해 주세요</b>화면을 닫거나 새로고침하면 다시 볼 수 없습니다.</div>
 <div class="no"><small>접수번호</small><b id="rNo"></b></div>
 <div class="t"><div><span>상품</span>커피 오마카세 특별운항</div><div><span>날짜</span>1월 1일</div><div><span>시간</span><em id="rV" style="font-style:normal"></em></div><div><span>인원</span><em id="rP" style="font-style:normal"></em></div><div><span>예약자</span><em id="rN" style="font-style:normal"></em></div><div><span>연락처</span><em id="rT" style="font-style:normal"></em></div></div>
-<div class="tel"><p>예약 확인과 요금 안내는<br>매표소로 문의해 주시기 바랍니다.</p><a href="tel:0315850859">가평크루즈 매표소 <b>031-585-0859</b></a></div></main>
+<div class="tel"><p>예약 확인과 요금 안내는<br>매표소로 문의해 주시기 바랍니다.</p><a href="tel:0315857155">가평크루즈 매표소 <b>031-585-7155</b></a></div></main>
 </div>
 <div class="ov" id="ov" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pt"><h2 id="pt">개인정보 수집·이용 안내</h2><dl style="margin:0">
 <dt>수집 항목</dt><dd>예약자 성함, 연락처, 신청 내용(항차, 인원, 신청 카페)</dd><dt>이용 목적</dt><dd>커피크루즈 예약 확인 및 안내</dd><dt>보유 기간</dt><dd>운항일로부터 3개월 보관 후 파기</dd><dt>수집 주체</dt><dd>에이치제이레저개발(가평크루즈)</dd></dl>
@@ -74,7 +75,7 @@ body{-webkit-text-size-adjust:100%}.wrap{max-width:480px;margin:0 auto}main{padd
   var $=function(i){return document.getElementById(i)},T={1:'1항차 13:30 - 14:50',2:'2항차 15:50 - 17:10'},MAX=50;
   var cafe=(new URLSearchParams(location.search).get('cafe')||'').toUpperCase(),trip=false,voy=0,pax=1,busy=false;
   if(!/^[A-E]$/.test(cafe)){$('bad').hidden=false;return;}
-  $('cafe').textContent='카페 '+cafe;$('cafe').hidden=false;$('frm').hidden=false;
+  $('cafe').textContent={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페'}[cafe];$('cafe').hidden=false;$('frm').hidden=false;
   var nm=function(){return $('nm').value.replace(/\s+/g,' ').trim()};$('nm').oninput=function(){bad='';sync();};
   var tel=function(){var v=$('tel').value.replace(/\D/g,'');return /^82/.test(v)?v.replace(/^820?/,'0'):v;};
   var END={1:Date.parse('2027-01-01T13:30:00+09:00'),2:Date.parse('2027-01-01T15:50:00+09:00')},shut=function(v){return Date.now()>=END[v]},bad='',left=false;
