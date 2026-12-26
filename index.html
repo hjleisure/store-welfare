@@ -306,7 +306,7 @@ let me=null,stores=[],storeMap={};
 // 권한 3단계(2026-12-22): admin=마스터(모든 권한) / manager=관리자(모든 페이지 보기·보고서 내려받기, 수정·삭제 불가) / store=영업장 담당자
 const isMaster=()=>me&&me.role==='admin';const isManager=()=>me&&me.role==='manager';const isCoffee=()=>me&&me.role==='coffee';   // 커피크루즈 담당: 커피크루즈 탭만
 const isAdmin=()=>me&&(me.role==='admin'||me.role==='manager');   // 보기 범위(전체 영업장) — 쓰기 권한은 isMaster()
-const ROLE_NM={admin:'시스템관리',manager:'페이지 열람',store:'영업장 담당자'};   // 역할 표시명: 마스터 계정=시스템관리, 관리자 계정=페이지 열람
+const ROLE_NM={admin:'시스템관리',manager:'페이지 열람',store:'영업장 담당자',coffee:'커피크루즈 담당'};   // 역할 표시명: 마스터 계정=시스템관리, 관리자 계정=페이지 열람
 const myStore=()=>me&&me.store_id?storeMap[me.store_id]:null;
 
 /* ---------- 인증 ---------- */
