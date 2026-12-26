@@ -133,6 +133,7 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 @media (max-width:700px){main{padding:12px}.card{padding:14px}.tbl{font-size:12px}.tbl th,.tbl td{padding:5px 4px}header .sub{display:none}.kpi div+div{border-left:0}}
 #lTbl th,#lTbl td{padding-left:5px;padding-right:5px}main:has(#tab-list.on){max-width:1900px}#lTbl .lact{white-space:normal;min-width:150px}#lTbl .lact,#lTbl thead th:last-child{position:sticky;right:0;background:#fff;box-shadow:-6px 0 8px -6px rgba(30,59,52,.18)}#lTbl thead th:last-child{background:#FAFBFC}#lTbl{font-size:13px}#lTbl .lact .btn{margin:2px 1px}#lTbl td.items{min-width:120px}
 .pill.unpaid{background:#FBEFD5;color:#8A5A00}
+.csum{margin:8px 0 2px;font-size:13.5px;color:var(--ink,#18201D);line-height:1.8}.csum .sep{color:#94A3B8}.pill.unpaid{background:#FBEFD5;color:#8A5A00}
 </style>
 </head>
 <body>
@@ -187,13 +188,14 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
   <div class="row between"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 style="margin:0">가평크루즈 · 커피크루즈 예약신청</h2><label class="auto on" id="cAutoWrap" title="이 화면을 보고 있는 동안 60초마다 다시 불러옵니다"><input type="checkbox" id="cAuto" checked> 자동 새로고침 <span class="dot"></span><small id="cAutoT">60초마다</small></label></div>
     <div class="row"><label class="f">카페<select id="cCafe"><option value="">전체</option><option value="A">자잠157 베이커리카페</option><option value="B">커피먹는 호랑이</option><option value="C">몽베르뉴 가평본점</option><option value="D">THEㄱㅏㅇ</option><option value="E">코미호미카페</option><option value="F">골든트리</option><option value="G">포포팩토리</option><option value="H">로스터리카페 라베</option><option value="I">카페 목련</option><option value="J">송이커피</option><option value="K">마장리카페</option><option value="L">Kiji</option><option value="M">CAFE FLAT</option><option value="N">CU 김유정역점</option></select></label>
       <label class="f">항차<select id="cVoy"><option value="">전체</option><option value="1">1항차</option><option value="2">2항차</option></select></label>
-      <label class="f">상태<select id="cSt"><option value="">전체</option><option>접수</option><option>취소</option></select></label>
+      <label class="f">상태<select id="cSt"><option value="">전체</option><option>미결제</option><option>결제완료</option><option>취소</option></select></label>
       <button class="btn primary" id="cLoad">새로고침</button><button class="btn" id="cCsv">CSV</button></div></div>
   <div class="kpi" id="cKpi"></div>
+  <div class="csum" id="cSum"></div>
   <div class="hint" id="cCount"></div>
   <div id="cCards"></div>
   <div style="overflow:auto;margin-top:8px" id="cTblWrap"><table class="tbl" id="cTbl" style="white-space:nowrap"><thead><tr><th>접수번호</th><th>신청일시</th><th>카페</th><th>운항일</th><th>항차</th><th>예약자</th><th>연락처</th><th>인원</th><th>1인 요금</th><th>금액</th><th>상태</th><th class="cact">처리</th></tr></thead><tbody id="cBody"></tbody><tfoot id="cFoot"></tfoot></table></div>
-  <div class="hint" style="margin-top:6px">일반 고객 신청입니다. 현황·이용내역에는 가평크루즈 매출(본인부담 100%, 운항일 기준)로 포함됩니다. 합계는 취소를 뺀 금액입니다.</div>
+  <div class="hint" style="margin-top:6px">[결제완료]는 매표소에서 결제를 확인한 뒤 눌러 주세요(잘못 누르면 [미결제로]). 일반 고객 신청입니다. 현황·이용내역에는 가평크루즈 매출(본인부담 100%, 운항일 기준)로 포함됩니다. 합계는 취소를 뺀 금액입니다.</div>
 </div></section>
 
 <!-- 메뉴 -->
@@ -302,7 +304,7 @@ const dayKo=d=>['일','월','화','수','목','금','토'][new Date(d+'T00:00:00
 
 let me=null,stores=[],storeMap={};
 // 권한 3단계(2026-12-22): admin=마스터(모든 권한) / manager=관리자(모든 페이지 보기·보고서 내려받기, 수정·삭제 불가) / store=영업장 담당자
-const isMaster=()=>me&&me.role==='admin';const isManager=()=>me&&me.role==='manager';
+const isMaster=()=>me&&me.role==='admin';const isManager=()=>me&&me.role==='manager';const isCoffee=()=>me&&me.role==='coffee';   // 커피크루즈 담당: 커피크루즈 탭만
 const isAdmin=()=>me&&(me.role==='admin'||me.role==='manager');   // 보기 범위(전체 영업장) — 쓰기 권한은 isMaster()
 const ROLE_NM={admin:'시스템관리',manager:'페이지 열람',store:'영업장 담당자'};   // 역할 표시명: 마스터 계정=시스템관리, 관리자 계정=페이지 열람
 const myStore=()=>me&&me.store_id?storeMap[me.store_id]:null;
@@ -320,16 +322,16 @@ async function boot(){
   me={...p,email:session.user.email,id:session.user.id};
   const {data:s}=await sb.from('stores').select('*').order('sort');stores=s||[];storeMap={};stores.forEach(x=>storeMap[x.id]=x);
   $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;
-  $('#meInfo').textContent=isMaster()?'마스터':isManager()?'관리자':((myStore()?.name||'영업장')+' · '+me.name);document.body.classList.toggle('ro',isManager());
+  $('#meInfo').textContent=isMaster()?'마스터':isManager()?'관리자':isCoffee()?('커피크루즈 담당 · '+me.name):((myStore()?.name||'영업장')+' · '+me.name);document.body.classList.toggle('ro',isManager());
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isMaster());if(isManager())$('#nav button[data-tab="qr"]').hidden=true;   // 관리자: QR 페이지(이미지 저장) 숨김
   if(isMaster())checkGoogleFile();
-  $('#nav button[data-tab="coffee"]').hidden=!canCoffee();
+  $('#nav button[data-tab="coffee"]').hidden=!canCoffee();if(isCoffee()){$$('#nav button').forEach(b=>b.hidden=b.dataset.tab!=='coffee');}
   if(!isAdmin()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
   if(!isAdmin())$('#lGrpWrap').hidden=true;fillLStore();$('#lGrp').onchange=()=>{fillLStore();loadList();};   // 층(POS)별 영업장은 '효정카페'·'효정라운지카페'로 따로
   syncPoint();$('#lStore').onchange=()=>{syncPoint();loadList();};
   const ms=$('#mStore');ms.innerHTML='';stores.forEach(s=>{const pts=storePoints(s.id);if(pts.length)pts.forEach(p=>ms.insertAdjacentHTML('beforeend',`<option value="${s.id}|${esc(p)}">${esc(pLabel(s.id,p))}</option>`));else ms.insertAdjacentHTML('beforeend',`<option value="${s.id}">${esc(s.name)}</option>`);});   // 층(POS)별 영업장은 '효정카페 1층/3층'으로 나눠 표시
   const [a,b]=range('month');$('#dFrom').value=a;$('#dTo').value=b;$('#lFrom').value=a;$('#lTo').value=b;
-  showTab(isAdmin()?'dash':'list');}
+  showTab(isCoffee()?'coffee':isAdmin()?'dash':'list');}
 $$('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
   ({dash:loadDash,list:loadList,coffee:loadCoffee,menu:loadMenu,store:loadStores,users:loadUsers,qr:renderQr,archive:loadArchive,roster:loadRoster})[t]?.();}
@@ -360,29 +362,32 @@ $('#dPdf').onclick=()=>{const from=$('#dFrom').value,to=$('#dTo').value;
   makePdf(html,`임직원할인_현황_${from}_${to}.pdf`,true);};
 
 /* ---------- 커피크루즈 예약신청 (coffee_bookings) — 마스터·관리자·가평크루즈 담당자 ---------- */
-const canCoffee=()=>isAdmin()||myStore()?.code==='gapyeong-cruise';
+const canCoffee=()=>isAdmin()||isCoffee()||myStore()?.code==='gapyeong-cruise';const cSt=r=>r.status==='취소'?'취소':r.paid_at?'결제완료':'미결제';
 const C_N={A:'자잠157 베이커리카페',B:'커피먹는 호랑이',C:'몽베르뉴 가평본점',D:'THEㄱㅏㅇ',E:'코미호미카페',F:'골든트리',G:'포포팩토리',H:'로스터리카페 라베',I:'카페 목련',J:'송이커피',K:'마장리카페',L:'Kiji',M:'CAFE FLAT',N:'CU 김유정역점'},cNm=k=>C_N[k]||k;let cAll=[],cRows=[];const C_T={1:'1항차 13:30',2:'2항차 15:50'},telF=p=>String(p).replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
 const cWhen=r=>{const d=new Date(r.created_at);return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+fmtT(r.created_at);};
 async function loadCoffee(){if(!canCoffee())return;
   const {data,error}=await sb.from('coffee_bookings').select('*').order('id',{ascending:false});if(error){toast(error.message,true);return;}cAll=data||[];renderCoffee();}
-function renderCoffee(){const c=$('#cCafe').value,v=$('#cVoy').value,s=$('#cSt').value;cRows=cAll.filter(r=>(!c||r.cafe===c)&&(!v||r.voyage===+v)&&(!s||r.status===s));
+function renderCoffee(){const c=$('#cCafe').value,v=$('#cVoy').value,s=$('#cSt').value;cRows=cAll.filter(r=>(!c||r.cafe===c)&&(!v||r.voyage===+v)&&(!s||cSt(r)===s));
   const ok=cRows.filter(r=>r.status!=='취소'),sum=(a,k)=>a.reduce((t,r)=>t+r[k],0),px=n=>won(sum(ok.filter(r=>r.voyage===n),'pax'))+'명',w=!isManager();
-  $('#cKpi').innerHTML=`<div><small>신청</small><b>${ok.length}건</b></div><div><small>인원</small><b>${won(sum(ok,'pax'))}명</b></div><div><small>1항차</small><b>${px(1)}</b></div><div><small>2항차</small><b>${px(2)}</b></div><div class="g"><small>금액</small><b>${won(sum(ok,'total_amount'))}원</b></div>`;
+  $('#cKpi').innerHTML=`<div><small>신청</small><b>${ok.length}건</b></div><div><small>인원</small><b>${won(sum(ok,'pax'))}명</b></div><div><small>1항차</small><b>${px(1)}</b></div><div><small>2항차</small><b>${px(2)}</b></div><div class="g"><small>금액</small><b>${won(sum(ok,'total_amount'))}원</b></div><div><small>결제완료</small><b>${ok.filter(r=>r.paid_at).length}건</b></div><div><small>미결제</small><b>${ok.filter(r=>!r.paid_at).length}건</b></div>`;
+  $('#cSum').innerHTML=[1,2].map(n=>{const a=ok.filter(r=>r.voyage===n),pd=a.filter(r=>r.paid_at);return `<b>${C_T[n]}</b> ${a.length}건 ${won(sum(a,'pax'))}명 (결제완료 ${pd.length}건 ${won(sum(pd,'pax'))}명 · 미결제 ${a.length-pd.length}건 ${won(sum(a,'pax')-sum(pd,'pax'))}명)`;}).join('<span class="sep"> | </span>');
   $('#cCount').textContent=Object.keys(C_N).map(k=>{const a=ok.filter(r=>r.cafe===k);return a.length?`${cNm(k)}: ${a.length}건 ${sum(a,'pax')}명`:'';}).filter(Boolean).join('  ·  ');
   $$('.cact').forEach(e=>e.hidden=!w);
-  $('#cBody').innerHTML=cRows.map(r=>{const x=r.status==='취소';return `<tr class="${x?'cancel':''}"><td>${esc(r.receipt_no)}</td><td>${cWhen(r)}</td><td>${esc(cNm(r.cafe))}</td><td>${r.sail_date}</td><td>${C_T[r.voyage]}</td><td>${esc(r.name||'')}</td><td>${telF(r.phone)}</td><td>${r.pax}</td><td class="r">${won(r.unit_price)}</td><td class="r strike">${won(r.total_amount)}</td><td><span class="pill ${x?'cancel':''}">${r.status}</span></td>${w?`<td><button class="btn sm ${x?'':'danger'}" data-cc="${r.id}">${x?'복원':'취소'}</button>${isMaster()&&x?` <button class="btn sm danger" data-cd="${r.id}">삭제</button>`:''}</td>`:''}</tr>`;}).join('')||'<tr><td colspan="12" class="hint">신청 내역이 없습니다.</td></tr>';
-  $('#cCards').innerHTML=cRows.map(r=>{const x=r.status==='취소';return `<div class="lcard${x?' cancel':''}"><div class="h"><b>${esc(r.receipt_no)}</b><small>${cWhen(r)}</small><span class="pill ${x?'cancel':''}">${r.status}</span></div><div class="m"><b>${esc(r.name||'(성함 없음)')}</b> · <a href="tel:${esc(r.phone)}">${telF(r.phone)}</a></div><div class="it">${esc(cNm(r.cafe))} · ${r.sail_date.slice(5)} ${C_T[r.voyage]} · ${r.pax}명</div><div class="f" style="flex-direction:row"><b>${won(r.total_amount)}원</b>${w?`<span class="acts"><button class="btn sm ${x?'':'danger'}" data-cc="${r.id}">${x?'복원':'취소'}</button>${isMaster()&&x?`<button class="btn sm danger" data-cd="${r.id}">삭제</button>`:''}</span>`:''}</div></div>`;}).join('')||'<div class="hint" style="padding:12px 0">신청 내역이 없습니다.</div>';
+  $('#cBody').innerHTML=cRows.map(r=>{const x=r.status==='취소';return `<tr class="${x?'cancel':''}"><td>${esc(r.receipt_no)}</td><td>${cWhen(r)}</td><td>${esc(cNm(r.cafe))}</td><td>${r.sail_date}</td><td>${C_T[r.voyage]}</td><td>${esc(r.name||'')}</td><td>${telF(r.phone)}</td><td>${r.pax}</td><td class="r">${won(r.unit_price)}</td><td class="r strike">${won(r.total_amount)}</td><td><span class="pill ${x?'cancel':r.paid_at?'done':'unpaid'}">${cSt(r)}</span></td>${w?`<td class="cact">${x?'':r.paid_at?`<button class="btn sm" data-cp="${r.id}">미결제로</button> `:`<button class="btn sm primary" data-cp="${r.id}">결제완료</button> `}<button class="btn sm ${x?'':'danger'}" data-cc="${r.id}">${x?'복원':'취소'}</button>${isMaster()&&x?` <button class="btn sm danger" data-cd="${r.id}">삭제</button>`:''}</td>`:''}</tr>`;}).join('')||'<tr><td colspan="12" class="hint">신청 내역이 없습니다.</td></tr>';
+  $('#cCards').innerHTML=cRows.map(r=>{const x=r.status==='취소';return `<div class="lcard${x?' cancel':''}"><div class="h"><b>${esc(r.receipt_no)}</b><small>${cWhen(r)}</small><span class="pill ${x?'cancel':r.paid_at?'done':'unpaid'}">${cSt(r)}</span></div><div class="m"><b>${esc(r.name||'(성함 없음)')}</b> · <a href="tel:${esc(r.phone)}">${telF(r.phone)}</a></div><div class="it">${esc(cNm(r.cafe))} · ${r.sail_date.slice(5)} ${C_T[r.voyage]} · ${r.pax}명</div><div class="f" style="flex-direction:row"><b>${won(r.total_amount)}원</b>${w?`<span class="acts">${x?'':r.paid_at?`<button class="btn sm" data-cp="${r.id}">미결제로</button>`:`<button class="btn sm primary" data-cp="${r.id}">결제완료</button>`}<button class="btn sm ${x?'':'danger'}" data-cc="${r.id}">${x?'복원':'취소'}</button>${isMaster()&&x?`<button class="btn sm danger" data-cd="${r.id}">삭제</button>`:''}</span>`:''}</div></div>`;}).join('')||'<div class="hint" style="padding:12px 0">신청 내역이 없습니다.</div>';
   $('#cFoot').innerHTML=cRows.length?`<tr class="tot"><td colspan="7" class="l">합계 (취소 제외)</td><td>${won(sum(ok,'pax'))}</td><td></td><td class="r">${won(sum(ok,'total_amount'))}</td><td></td>${w?'<td></td>':''}</tr>`:'';}
 $('#cLoad').onclick=loadCoffee;['#cCafe','#cVoy','#cSt'].forEach(i=>$(i).onchange=renderCoffee);
-$('#cBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=cAll.find(x=>x.id===+(b.dataset.cc||b.dataset.cd));if(!r)return;let res;
+$('#cBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=cAll.find(x=>x.id===+(b.dataset.cc||b.dataset.cd||b.dataset.cp));if(!r)return;let res;
+  if(b.dataset.cp){res=await sb.from('coffee_bookings').update(r.paid_at?{paid_at:null,paid_by:null}:{paid_at:new Date().toISOString(),paid_by:me.name}).eq('id',r.id).select('id');}
+  else
   if(b.dataset.cd){if(!confirm(`${r.receipt_no} 신청을 영구 삭제할까요?`))return;res=await sb.from('coffee_bookings').delete().eq('id',r.id).select('id');}
-  else{const c=r.status!=='취소';if(c&&!confirm(`${r.receipt_no} 신청을 취소 처리할까요?`))return;res=await sb.from('coffee_bookings').update(c?{status:'취소',cancelled_by:me.name,cancelled_at:new Date().toISOString()}:{status:'접수',cancelled_by:null,cancelled_at:null}).eq('id',r.id).select('id');}
+  if(b.dataset.cd){}else{const c=r.status!=='취소';if(c&&!confirm(`${r.paid_at?'결제완료된 건입니다. 환불 여부를 확인하세요.\n':''}${r.receipt_no} 신청을 취소 처리할까요?`))return;res=await sb.from('coffee_bookings').update(c?{status:'취소',cancelled_by:me.name,cancelled_at:new Date().toISOString()}:{status:'접수',cancelled_by:null,cancelled_at:null}).eq('id',r.id).select('id');}
   if(res.error||!res.data?.length){toast(res.error?.message||'처리 권한이 없습니다.',true);return;}toast('처리되었습니다.');loadCoffee();};
 $('#cCards').onclick=e=>$('#cBody').onclick(e);
 setInterval(()=>{if(!$('#cAuto').checked||!$('#tab-coffee').classList.contains('on')||document.hidden)return;const y=window.scrollY;loadCoffee().then(()=>{window.scrollTo(0,y);$('#cAutoT').textContent=new Date().toTimeString().slice(0,8)+' 갱신';});},60000);
 $('#cAuto').onchange=()=>{const on=$('#cAuto').checked;$('#cAutoWrap').classList.toggle('on',on);$('#cAutoT').textContent=on?'60초마다':'';};
-$('#cCsv').onclick=()=>{const h=['접수번호','신청일시','카페','운항일','항차','예약자','연락처','인원','1인 요금','금액','상태'];
-  const body=cRows.map(r=>[r.receipt_no,cWhen(r),cNm(r.cafe),r.sail_date,C_T[r.voyage],/^[=+\-@]/.test(r.name||'')?"'"+r.name:r.name,telF(r.phone),r.pax,r.unit_price,r.total_amount,r.status].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','));
+$('#cCsv').onclick=()=>{const h=['접수번호','신청일시','카페','운항일','항차','예약자','연락처','인원','1인 요금','금액','상태','결제시각','처리자'];
+  const body=cRows.map(r=>[r.receipt_no,cWhen(r),cNm(r.cafe),r.sail_date,C_T[r.voyage],/^[=+\-@]/.test(r.name||'')?"'"+r.name:r.name,telF(r.phone),r.pax,r.unit_price,r.total_amount,cSt(r),r.paid_at?fmtT(r.paid_at):'',r.paid_by||''].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='커피크루즈_예약신청.csv';a.click();};
 
 /* ---------- 커피크루즈(일반 고객) → 현황·이용내역 합산. 가평크루즈 매출, 본인부담 100%, 외상 0. 일자 = 운항일 ---------- */
@@ -592,8 +597,8 @@ function userForm(u){modal(`<h2>${u?'계정 수정':'계정 추가'}</h2>
   <label class="f">이메일(로그인 ID)<input id="uEmail" type="email" value="${esc(u?.email||'')}" ${u?'disabled':''}></label>
   ${u?'':'<label class="f">초기 비밀번호 (8자 이상)<input id="uPw" type="text" autocomplete="new-password"></label>'}
   <label class="f">이름(표시용)<input id="uName" value="${esc(u?.name||'')}" placeholder="예) 마리나카페 담당"></label>
-  <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>페이지 열람 (관리자)</option><option value="admin" ${u?.role==='admin'?'selected':''}>시스템관리 (마스터)</option></select></label>
-  <div class="hint" style="margin:-4px 0 8px">시스템관리(마스터): 모든 권한 / 페이지 열람(관리자): 모든 페이지·보고서 보기만, 수정·삭제 불가 / 영업장 담당자: 본인 영업장만</div>
+  <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>페이지 열람 (관리자)</option><option value="coffee" ${u?.role==='coffee'?'selected':''}>커피크루즈 담당</option><option value="admin" ${u?.role==='admin'?'selected':''}>시스템관리 (마스터)</option></select></label>
+  <div class="hint" style="margin:-4px 0 8px">시스템관리(마스터): 모든 권한 / 페이지 열람(관리자): 모든 페이지·보고서 보기만, 수정·삭제 불가 / 영업장 담당자: 본인 영업장만 / 커피크루즈 담당: 커피크루즈 탭만(취소·복원·결제완료 처리 가능)</div>
   <label class="f">영업장 (영업장 담당자일 때)<select id="uStore"><option value="">선택</option>${stores.map(s=>`<option value="${s.id}" ${u?.store_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${u?`<label class="f">사용<select id="uActive"><option value="1" ${u.active?'selected':''}>사용</option><option value="0" ${!u.active?'selected':''}>중지</option></select></label>`:''}
   <div class="err" id="uErr"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="uSave">저장</button></div>`);
