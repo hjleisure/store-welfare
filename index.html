@@ -502,7 +502,7 @@ $('#lCsv').onclick=()=>{const h=['접수번호','일자','시각','영업장','�
   const body=rows.map(r=>[r.receipt_no,r.order_date,fmtT(r.submitted_at),sName(r),r.org_name,r.staff_name,r.relation,r.phone?telF(r.phone):'',r.pax||'',actOf(r).name,actOf(r).org,itemsText(r),r.total_amount,r.self_pay,r.credit_amt,r.credit_org||'',r.status].map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;}).join(','));
   const blob=new Blob(['﻿'+[h.join(','),...body].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`임직원할인_이용내역_${$('#lFrom').value}_${$('#lTo').value}.csv`;a.click();};
 /* 재단이용대장(효정글로벌통일재단 제출 양식) — 마리나카페·효정카페·효정라운지카페에서만. 소속기관=효정글로벌통일재단, 취소 제외 */
-const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe','hyojeong-cafe-1f'];
+const FND_ORG='효정글로벌통일재단',FND_CODES=['marina','hyojeong-cafe','hyojeong-cafe-1f','hyojeongyeon'];
 function fndTarget(){let sid,pt;if(isAdmin()){[sid,pt]=String($('#lStore').value||'').split('|');}else{sid=me.store_id;pt=!$('#lPointWrap').hidden?$('#lPoint').value:'';}
   if(!sid)return null;const st=storeMap[+sid];if(!st||!FND_CODES.includes(st.code))return null;if(storePoints(+sid).length&&!pt)return null;   // 층이 있는 영업장(효정카페)은 층까지 골라야 매장명이 정해짐
   return{sid:+sid,pt:pt||'',name:pt?pLabel(+sid,pt):st.name};}
@@ -522,7 +522,7 @@ async function buildFoundationLedger(E,buf,opt){
   ['F','G','H'].forEach(c=>{ws.getCell(c+totalRow).value={formula:`SUM(${c}6:${c}${totalRow-1})`};});
   ws.pageSetup.printArea='A1:H'+totalRow;
   return wb.xlsx.writeBuffer();}
-$('#lFnd').onclick=async()=>{const t=fndTarget();if(!t){toast('마리나카페·효정카페·효정라운지카페를 선택한 뒤 조회해 주세요.',true);return;}
+$('#lFnd').onclick=async()=>{const t=fndTarget();if(!t){toast('마리나카페·효정카페·효정라운지카페·효정연을 선택한 뒤 조회해 주세요.',true);return;}
   const from=$('#lFrom').value,to=$('#lTo').value;
   const src=rows.filter(r=>r.store_id===t.sid&&(r.point||'')===t.pt&&r.status!=='취소'&&String(r.org_name||'').replace(/\s+/g,'')===FND_ORG);
   if(!src.length){toast('기간 내 효정글로벌통일재단 이용 건이 없습니다.',true);return;}
