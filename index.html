@@ -311,7 +311,7 @@ const isAdmin=()=>me&&(me.role==='admin'||me.role==='manager');   // 현황 등 
 const seesAll=()=>isMaster()||(isManager()&&me.all_stores);
 const canPick=()=>stores.length>1;const oneId=()=>stores[0]?.id;   // 영업장이 여러 곳이면 고르는 칸을 보여 주고, 한 곳이면 그 영업장으로 고정
 const handles=id=>me&&me.role==='store'&&(me.store_ids||[]).includes(id);   // 담당 영업장(취소·삭제·금액 입력)
-const namesOf=ids=>{const a=ids.map(i=>storeMap[i]?.name).filter(Boolean);return a.length>1?`${a[0]} 외 ${a.length-1}곳`:a[0]||'';};
+const scopeNm=()=>canPick()?'영업장':stores[0]?.name||'영업장';   // 화면 제목용: 한 곳이면 그 이름, 여러 곳이면 '영업장'
 const ROLE_NM={admin:'시스템관리',manager:'영업장 관리자',store:'영업장 담당자',coffee:'커피크루즈 담당'};   // 역할 표시명: 마스터 계정=시스템관리, manager=영업장 관리자
 
 /* ---------- 인증 ---------- */
@@ -347,9 +347,9 @@ async function boot(){
   const {data:s}=await sb.from('stores').select('*').order('sort');stores=s||[];storeMap={};stores.forEach(x=>storeMap[x.id]=x);
   if(me.role==='store'||(isManager()&&!me.all_stores)){stores=stores.filter(x=>(me.store_ids||[]).includes(x.id));if(!stores.length){me=null;$('#login').hidden=false;$('#lgErr').textContent='볼 수 있는 영업장이 지정되지 않은 계정입니다. 마스터에게 문의하세요.';await sb.auth.signOut();return;}}
   $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;$('#btnPw').hidden=false;
-  $('#meInfo').textContent=isMaster()?'마스터':isManager()?(seesAll()?'영업장 관리자':'영업장 관리자 · '+namesOf(me.store_ids)):isCoffee()?('커피크루즈 담당 · '+me.name):((namesOf(me.store_ids)||'영업장')+' · '+me.name);document.body.classList.toggle('ro',isManager());
+  $('#meInfo').textContent=isMaster()?'마스터':isManager()?(seesAll()?'영업장 관리자':'영업장 관리자 · '+me.name):isCoffee()?('커피크루즈 담당 · '+me.name):((canPick()?'영업장 담당자':scopeNm())+' · '+me.name);document.body.classList.toggle('ro',isManager());
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isMaster());if(isManager())$$('#nav button').forEach(b=>{if(['qr','store','users','roster','archive'].includes(b.dataset.tab))b.hidden=true;});   // 관리자(열람 전용): QR·영업장·계정·명단·보관 숨김 (2026-12-28)
-  if(!seesAll())$('#dTitle').textContent=namesOf(stores.map(x=>x.id))+' 현황';
+  if(!seesAll())$('#dTitle').textContent=scopeNm()+' 현황';
   if(isMaster())checkGoogleFile();
   $('#nav button[data-tab="coffee"]').hidden=!canCoffee();if(isCoffee()){$$('#nav button').forEach(b=>b.hidden=b.dataset.tab!=='coffee');}
   if(!canPick()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
@@ -433,7 +433,7 @@ let lSeq=0;async function loadList(){const seq=++lSeq;const from=$('#lFrom').val
   const [lsid,lpt]=String($('#lStore').value||'').split('|');const lgrp=seesAll()?$('#lGrp').value:'';if(canPick()&&lsid)q=q.eq('store_id',lsid);else if(lgrp)q=q.in('store_id',stores.filter(s=>grpOf(s)===lgrp).map(s=>s.id).concat([-1]));if(canPick()&&lpt)q=q.eq('point',lpt);if($('#lStatus').value)q=q.eq('status',$('#lStatus').value);if(!$('#lPointWrap').hidden&&$('#lPoint').value)q=q.eq('point',$('#lPoint').value);
   const {data,error}=await q.limit(5000);if(seq!==lSeq)return;if(error){toast(error.message,true);return;}allRows=data||[];
   {const cs=cfStore()?.id,st=$('#lStatus').value;if(cs&&(!canPick()||((!lsid||+lsid===cs)&&(!lgrp||lgrp==='cruise')))){try{const cf=(await cfFetch(from,to)).map(cfRow).filter(r=>!st||r.status===st);if(seq!==lSeq)return;allRows=allRows.concat(cf).sort((a,b)=>a.order_date<b.order_date?-1:a.order_date>b.order_date?1:0);}catch(e){if(seq!==lSeq)return;toast('커피크루즈: '+e.message,true);}}}
-  {const sid=canPick()?lsid:oneId();const lp=canPick()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):(lgrp?GRP_NM[lgrp]+' 전체':seesAll()?'전체 영업장':namesOf(stores.map(x=>x.id))))+' 이용내역';}applyOrg();}
+  {const sid=canPick()?lsid:oneId();const lp=canPick()?lpt:(!$('#lPointWrap').hidden&&$('#lPoint').value);$('#lTitle').textContent=(sid?(lp?pLabel(+sid,lp):storeMap[sid]?.name||''):(lgrp?GRP_NM[lgrp]+' 전체':seesAll()?'전체 영업장':scopeNm()))+' 이용내역';}applyOrg();}
 const isCruiseStore=id=>['cruise','goods'].includes(storeMap[id]?.kind);   // 메뉴 없이 이용구분만 받는 영업장(가평크루즈·소품샵)
 const isGoodsStore=id=>storeMap[id]?.kind==='goods';
 const useTypesOf=id=>isGoodsStore(id)?((storeMap[id]?.use_types||[]).length?storeMap[id].use_types:['상품구매']):['크루즈 승선','MD','선내매점'];
