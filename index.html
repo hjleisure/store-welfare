@@ -131,14 +131,14 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 .lcard .more{font-size:12.5px;color:var(--pine);font-weight:700;background:none;border:0;padding:4px 2px;cursor:pointer}
 @media (max-width:700px){#lTblWrap,#lBulk,#lAll{display:none!important}#lCards{display:block}}
 #cCards{display:none}@media (max-width:700px){#cTblWrap{display:none}#cCards{display:block}}
-@media (max-width:700px){main{padding:12px}.card{padding:14px}.tbl{font-size:12px}.tbl th,.tbl td{padding:5px 4px}header .sub{display:none}.kpi div+div{border-left:0}}
+@media (max-width:700px){main{padding:12px}.card{padding:14px}.tbl{font-size:12px}.tbl th,.tbl td{padding:5px 4px}header .sub{display:none}header{height:auto;min-height:56px;padding:8px 12px;gap:6px 8px;flex-wrap:wrap}header b{flex:1 0 100%;font-size:16px}header .me{flex:1}header .sp{display:none}.kpi div+div{border-left:0}}
 #lTbl th,#lTbl td{padding-left:5px;padding-right:5px}main:has(#tab-list.on){max-width:1900px}#lTbl .lact{white-space:normal;min-width:150px}#lTbl .lact,#lTbl thead th:last-child{position:sticky;right:0;background:#fff;box-shadow:-6px 0 8px -6px rgba(30,59,52,.18)}#lTbl thead th:last-child{background:#FAFBFC}#lTbl{font-size:13px}#lTbl .lact .btn{margin:2px 1px}#lTbl td.items{min-width:120px}
 .pill.unpaid{background:#FBEFD5;color:#8A5A00}
 .csum{margin:8px 0 2px;font-size:13.5px;color:var(--ink,#18201D);line-height:1.8}.csum .sep{color:#94A3B8}.pill.unpaid{background:#FBEFD5;color:#8A5A00}
 </style>
 </head>
 <body>
-<header><b>영업장 임직원 할인 관리</b><span class="sub">천원단지 · 가평크루즈·영업장 9곳</span><span class="sp"></span><span class="me" id="meInfo"></span><button id="btnLogout" hidden>로그아웃</button></header>
+<header><b>영업장 임직원 할인 관리</b><span class="sub">천원단지 · 가평크루즈·영업장 9곳</span><span class="sp"></span><span class="me" id="meInfo"></span><button id="btnPw" hidden>비밀번호 변경</button><button id="btnLogout" hidden>로그아웃</button></header>
 <nav id="nav" hidden>
   <button data-tab="dash" data-admin>현황</button>
   <button data-tab="list">이용내역</button>
@@ -154,7 +154,7 @@ body.ro .ro-note{display:block}.ro-note{display:none;color:var(--stamp);font-siz
 
 <!-- 현황 -->
 <section class="tab" id="tab-dash"><div class="card">
-  <div class="row between"><h2>전체 영업장 현황</h2>
+  <div class="row between"><h2 id="dTitle">전체 영업장 현황</h2>
     <div class="row"><button class="btn sm" data-q="day">오늘</button><button class="btn sm" data-q="week">이번 주</button><button class="btn sm" data-q="month">이번 달</button><button class="btn sm" data-q="pmonth">지난 달</button>
       <label class="f">시작<input type="date" id="dFrom"></label><label class="f">종료<input type="date" id="dTo"></label><button class="btn primary" id="dLoad">조회</button></div></div>
   <div class="kpi" id="dKpi"></div>
@@ -320,16 +320,36 @@ $('#loginForm').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent=''
   if(error){$('#lgErr').textContent=/invalid/i.test(error.message)?'이메일 또는 비밀번호가 맞지 않습니다.':error.message;return;}
   await boot();};
 $('#btnLogout').onclick=async()=>{await sb.auth.signOut();location.reload();};
+/* 비밀번호 변경: 모든 계정이 본인 것만. 지금 비밀번호를 확인한 뒤 바꾼다. must=true 면 임시 비밀번호로 들어온 것이라 바꾸기 전에는 닫을 수 없다 */
+function pwForm(must){modal(`<h2>${must?'새 비밀번호를 정해 주세요':'비밀번호 변경'}</h2>
+  <div class="hint" style="margin-bottom:8px">${must?'지금은 마스터가 정해 준 임시 비밀번호입니다. 본인만 아는 비밀번호로 바꾸면 들어갈 수 있습니다.':esc(me.email)}</div>
+  <form id="pwF"><input type="email" autocomplete="username" value="${esc(me.email)}" hidden>
+  <label class="f">${must?'임시 비밀번호':'지금 비밀번호'}<input id="wCur" type="password" autocomplete="current-password" required></label>
+  <label class="f">새 비밀번호 (8자 이상)<input id="wNew" type="password" autocomplete="new-password" required></label>
+  <label class="f">새 비밀번호 다시 입력<input id="wNew2" type="password" autocomplete="new-password" required></label>
+  <div class="hint">비밀번호를 바꾸면 다른 기기에서는 로그인이 풀립니다.${me.role==='store'?'<br><b>포스의 주문 도우미도 새 비밀번호로 다시 로그인해 주세요.</b>':''}</div>
+  <div class="err" id="wErr" role="alert"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="wNo">${must?'로그아웃':'닫기'}</button><button class="btn primary" id="wOk">변경</button></div></form>`,must);
+  $('#wNo').onclick=()=>must?$('#btnLogout').onclick():closeModal();$('#wCur').focus();
+  $('#pwF').onsubmit=async e=>{e.preventDefault();const cur=$('#wCur').value,nw=$('#wNew').value,er=m=>{$('#wErr').textContent=m;$('#wOk').disabled=false;};
+    if(nw.length<8)return er('새 비밀번호는 8자 이상으로 정해 주세요.');if(new TextEncoder().encode(nw).length>72)return er('새 비밀번호가 너무 깁니다.');if(nw!==$('#wNew2').value)return er('새 비밀번호 두 개가 서로 다릅니다.');if(nw===cur)return er('지금 비밀번호와 다른 비밀번호로 정해 주세요.');
+    $('#wErr').textContent='';$('#wOk').disabled=true;
+    try{const a=await sb.auth.signInWithPassword({email:me.email,password:cur});if(a.error)return er(/invalid/i.test(a.error.message)?(must?'임시 비밀번호가':'지금 비밀번호가')+' 맞지 않습니다.':a.error.status===429?'여러 번 틀렸습니다. 잠시 후 다시 해 주세요.':a.error.message);
+      const b=await sb.auth.updateUser({password:nw});if(b.error)return er(b.error.code==='same_password'?'지금 비밀번호와 다른 비밀번호로 정해 주세요.':b.error.code==='weak_password'?'너무 쉬운 비밀번호입니다. 다르게 정해 주세요.':b.error.message);
+      if(must){const c=await sb.rpc('pw_changed');if(c.error)return er('비밀번호는 바뀌었습니다. 새로고침한 뒤 새 비밀번호로 한 번 더 변경해 주세요.');location.reload();return;}
+      closeModal();toast('비밀번호를 바꿨습니다.');}catch(x){er('연결이 안 됩니다. 인터넷을 확인하고 다시 해 주세요.');}};}
+$('#btnPw').onclick=()=>pwForm(false);
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();if(!session){$('#login').hidden=false;return;}
-  const {data:p,error}=await sb.from('profiles').select('role,store_id,store_ids,all_stores,name,active').eq('user_id',session.user.id).maybeSingle();
+  const {data:p,error}=await sb.from('profiles').select('role,store_id,store_ids,all_stores,name,active,must_change_pw').eq('user_id',session.user.id).maybeSingle();
   if(error||!p||!p.active){$('#login').hidden=false;$('#lgErr').textContent=error?error.message:(!p?'이 계정에는 권한(프로필)이 없습니다. 관리자에게 문의하세요.':'비활성화된 계정입니다.');await sb.auth.signOut();return;}
   me={...p,email:session.user.email,id:session.user.id};
+  if(me.must_change_pw){$('#login').hidden=true;pwForm(true);return;}   // 마스터가 정해 준 임시 비밀번호 → 본인이 바꿔야 들어갈 수 있다
   const {data:s}=await sb.from('stores').select('*').order('sort');stores=s||[];storeMap={};stores.forEach(x=>storeMap[x.id]=x);
   if(me.role==='store'||(isManager()&&!me.all_stores)){stores=stores.filter(x=>(me.store_ids||[]).includes(x.id));if(!stores.length){me=null;$('#login').hidden=false;$('#lgErr').textContent='볼 수 있는 영업장이 지정되지 않은 계정입니다. 마스터에게 문의하세요.';await sb.auth.signOut();return;}}
-  $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;
+  $('#login').hidden=true;$('#nav').hidden=false;$('#main').hidden=false;$('#btnLogout').hidden=false;$('#btnPw').hidden=false;
   $('#meInfo').textContent=isMaster()?'마스터':isManager()?(seesAll()?'영업장 관리자':'영업장 관리자 · '+namesOf(me.store_ids)):isCoffee()?('커피크루즈 담당 · '+me.name):((namesOf(me.store_ids)||'영업장')+' · '+me.name);document.body.classList.toggle('ro',isManager());
   $$('[data-admin]').forEach(b=>b.hidden=!isAdmin());$$('.adm').forEach(b=>b.hidden=!isMaster());if(isManager())$$('#nav button').forEach(b=>{if(['qr','store','users','roster','archive'].includes(b.dataset.tab))b.hidden=true;});   // 관리자(열람 전용): QR·영업장·계정·명단·보관 숨김 (2026-12-28)
+  if(!seesAll())$('#dTitle').textContent=namesOf(stores.map(x=>x.id))+' 현황';
   if(isMaster())checkGoogleFile();
   $('#nav button[data-tab="coffee"]').hidden=!canCoffee();if(isCoffee()){$$('#nav button').forEach(b=>b.hidden=b.dataset.tab!=='coffee');}
   if(!canPick()){$('#lStoreWrap').hidden=true;$('#mStoreWrap').hidden=true;}
@@ -591,18 +611,21 @@ $('#sBody').onclick=async e=>{const b=e.target.closest('[data-save]');if(!b)retu
 /* ---------- 계정 (관리자) ---------- */
 let users=[];
 const uStores=u=>u.role==='coffee'?'가평크루즈 (커피크루즈)':u.role==='admin'||(u.role==='manager'&&u.all_stores)?'전체':u.store_ids.map(i=>esc(storeMap[i]?.name||'')).join('<br>')||(u.role?'<span class="err">지정 안 됨</span>':'');
-async function loadUsers(){try{users=(await fn('계정목록',{})).users;const {data,error}=await sb.from('profiles').select('user_id,store_ids,all_stores');if(error)throw error;const pm={};data.forEach(p=>pm[p.user_id]=p);users.forEach(u=>Object.assign(u,{store_ids:pm[u.id]?.store_ids||[],all_stores:!!pm[u.id]?.all_stores}));}catch(e){toast(e.message,true);return;}
+async function loadUsers(){try{users=(await fn('계정목록',{})).users;const {data,error}=await sb.from('profiles').select('user_id,store_ids,all_stores,must_change_pw');if(error)throw error;const pm={};data.forEach(p=>pm[p.user_id]=p);users.forEach(u=>Object.assign(u,{store_ids:pm[u.id]?.store_ids||[],all_stores:!!pm[u.id]?.all_stores,must_change_pw:!!pm[u.id]?.must_change_pw}));}catch(e){toast(e.message,true);return;}
   $('#uBody').innerHTML=users.map(u=>`<tr><td class="l">${esc(u.email)}</td><td>${esc(u.name||'')}</td><td>${ROLE_NM[u.role]||'<span class="err">미설정</span>'}</td><td>${uStores(u)}</td><td>${u.active?'O':'X'}</td><td>${u.last_sign_in_at?u.last_sign_in_at.slice(0,16).replace('T',' '):'-'}</td>
-    <td style="white-space:nowrap"><button class="btn sm" data-ue="${u.id}">수정</button> <button class="btn sm" data-up="${u.id}">비밀번호</button> ${u.id!==me.id?`<button class="btn sm danger" data-ud="${u.id}">삭제</button>`:''}</td></tr>`).join('');}
+    <td style="white-space:nowrap"><button class="btn sm" data-ue="${u.id}">수정</button> <button class="btn sm" data-up="${u.id}">${u.id===me.id?'비밀번호 변경':'임시 비밀번호'}</button> ${u.id!==me.id?`<button class="btn sm danger" data-ud="${u.id}">삭제</button>`:''}</td></tr>`).join('');}
 $('#uAdd').onclick=()=>userForm(null);
 $('#uBody').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=users.find(x=>x.id===(b.dataset.ue||b.dataset.up||b.dataset.ud));
   if(b.dataset.ue)userForm(u);
-  if(b.dataset.up){modal(`<h2>비밀번호 재설정 · ${esc(u.email)}</h2><label class="f">새 비밀번호 (8자 이상)<input id="pPw" type="text" autocomplete="new-password"></label><div class="err" id="pErr"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="pSave">변경</button></div>`);
-    $('#pSave').onclick=async()=>{try{await fn('비밀번호재설정',{id:u.id,password:$('#pPw').value});closeModal();toast('변경되었습니다. 담당자에게 새 비밀번호를 전달하세요.');}catch(e){$('#pErr').textContent=e.message;}};}
+  if(b.dataset.up){if(u.id===me.id)return pwForm(false);
+    modal(`<h2>임시 비밀번호 정하기 · ${esc(u.email)}</h2><div class="hint" style="margin-bottom:8px">지금 쓰는 비밀번호는 마스터도 볼 수 없습니다. 비밀번호를 잊은 사람에게 임시 비밀번호를 정해 주세요. 그 사람은 로그인할 때 본인만 아는 비밀번호로 바꿔야 합니다.${u.role==='store'?'<br><b>이 계정으로 켜 둔 포스 주문 도우미도 다시 로그인해야 합니다.</b>':''}</div><label class="f">임시 비밀번호 (8자 이상)<input id="pPw" type="text" autocomplete="off"></label><div class="err" id="pErr"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" id="pSave">정하기</button></div>`);
+    $('#pSave').onclick=async()=>{const pw=$('#pPw').value,flag=v=>sb.from('profiles').update({must_change_pw:v}).eq('user_id',u.id).select('user_id');if(pw.length<8){$('#pErr').textContent='8자 이상으로 정해 주세요.';return;}
+      $('#pSave').disabled=true;try{const f=await flag(true);if(f.error||!f.data?.length)throw new Error(f.error?.message||'저장할 권한이 없습니다.');try{await fn('비밀번호재설정',{id:u.id,password:pw});}catch(e){if(!u.must_change_pw)await flag(false);throw e;}
+      closeModal();toast('임시 비밀번호를 정했습니다. 본인에게 알려 주세요.');loadUsers();}catch(e){$('#pErr').textContent=e.message;$('#pSave').disabled=false;}};}
   if(b.dataset.ud){if(!confirm(`${u.email} 계정을 삭제할까요?`))return;try{await fn('계정삭제',{id:u.id});toast('삭제되었습니다.');loadUsers();}catch(e){toast(e.message,true);}}};
 function userForm(u){modal(`<h2>${u?'계정 수정':'계정 추가'}</h2>
   <label class="f">이메일(로그인 ID)<input id="uEmail" type="email" value="${esc(u?.email||'')}" ${u?'disabled':''}></label>
-  ${u?'':'<label class="f">초기 비밀번호 (8자 이상)<input id="uPw" type="text" autocomplete="new-password"></label>'}
+  ${u?'':'<label class="f">임시 비밀번호 (8자 이상 · 첫 로그인 때 본인이 바꿉니다)<input id="uPw" type="text" autocomplete="off"></label>'}
   <label class="f">이름(표시용)<input id="uName" value="${esc(u?.name||'')}" placeholder="예) 마리나카페 담당"></label>
   <label class="f">역할<select id="uRole"><option value="store" ${!u||u.role==='store'?'selected':''}>영업장 담당자</option><option value="manager" ${u?.role==='manager'?'selected':''}>영업장 관리자</option><option value="coffee" ${u?.role==='coffee'?'selected':''}>커피크루즈 담당</option><option value="admin" ${u?.role==='admin'?'selected':''}>시스템관리 (마스터)</option></select></label>
   <div class="hint" style="margin:4px 0 8px">시스템관리(마스터): 모든 권한 / 영업장 관리자: 지정한 영업장의 내역·보고서 보기만, 수정·삭제 불가 / 영업장 담당자: 담당 영업장 보기와 주문 취소·삭제 / 커피크루즈 담당: 커피크루즈 탭만(취소·복원·결제완료 처리 가능)</div>
@@ -616,7 +639,7 @@ function userForm(u){modal(`<h2>${u?'계정 수정':'계정 추가'}</h2>
   $('#uSave').onclick=async()=>{const btn=$('#uSave'),ro=$('#uRole').value,all=ro==='manager'&&$('#uAll').checked,ids=all||(ro!=='manager'&&ro!=='store')?[]:$$('.uSt').filter(c=>c.checked).map(c=>+c.value);$('#uErr').textContent='';
     if((ro==='store'||ro==='manager')&&!all&&!ids.length){$('#uErr').textContent=ro==='manager'?'전체 영업장에 체크하거나 볼 수 있는 영업장을 고르세요.':'담당 영업장을 하나 이상 고르세요.';return;}
     btn.disabled=true;try{const name=$('#uName').value.trim().slice(0,50);let id=u?.id,p={role:ro,store_id:ro==='store'?(ids.includes(u?.store_id)?u.store_id:ids[0]):null,store_ids:ids,all_stores:all};
-    if(u)Object.assign(p,{name,active:$('#uActive').value==='1'});else id=(await fn('계정생성',{role:ro,store_id:p.store_id,name,email:$('#uEmail').value.trim(),password:$('#uPw').value})).id;   // 새 관리자 계정은 아래에서 영업장을 지정하기 전까지 아무 영업장도 못 본다
+    if(u)Object.assign(p,{name,active:$('#uActive').value==='1'});else id=(await fn('계정생성',{role:ro,store_id:p.store_id,name,email:$('#uEmail').value.trim(),password:$('#uPw').value})).id,p.must_change_pw=true;   // 새 관리자 계정은 아래에서 영업장을 지정하기 전까지 아무 영업장도 못 본다
     const {data,error}=await sb.from('profiles').update(p).eq('user_id',id).select('user_id');
     if(error||!data?.length){if(u)throw new Error(error?.message||'저장할 권한이 없습니다.');closeModal();toast('계정은 만들었지만 영업장 지정은 저장하지 못했습니다. 목록에서 [수정]을 눌러 다시 지정하세요.',true);loadUsers();return;}
     closeModal();toast('저장되었습니다.');loadUsers();}catch(e){$('#uErr').textContent=e.message;btn.disabled=false;}};}
@@ -734,9 +757,9 @@ async function checkGoogleFile(){if(!/github\.io$/.test(location.hostname))retur
   modal(`<h2 style="color:var(--stamp)">⚠ Google 인증파일이 없습니다</h2><div class="hint" style="line-height:1.7"><b>${GFILE}</b> 파일이 GitHub에서 삭제되었거나 내용이 바뀌었습니다.<br>이 파일이 없으면 Google 검색 콘솔 인증이 풀리고, Chrome 빨간 경고 화면이 다시 나올 수 있습니다.<br><br>GitHub 자동 복구가 보통 1~2분 안에 되돌립니다. 10분 후에도 이 경고가 계속되면 PC 앱 폴더의 <b>app/${GFILE}</b> 파일을 GitHub에 다시 올리세요.</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="closeModal()">확인</button></div>`);}
 
 /* ---------- 모달 ---------- */
-function modal(html){$('#modalBox').innerHTML=html;$('#modal').hidden=false;}
+let modalLock=false;function modal(html,lock){modalLock=!!lock;$('#modalBox').innerHTML=html;$('#modal').hidden=false;}   // lock: 바깥을 눌러도 닫히지 않음
 function closeModal(){$('#modal').hidden=true;}
-$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+$('#modal').onclick=e=>{if(e.target.id==='modal'&&!modalLock)closeModal();};
 window.closeModal=closeModal;
 
 boot();
