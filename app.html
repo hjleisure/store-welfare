@@ -305,7 +305,7 @@ buheung:{main:'#83532f',acc:'#f0d3b4'},
 hyojeongyeon:{main:'#231916',acc:'#e3cfae'},
 suseonhwa:{main:'#231916',acc:'#f3dc8c'},
 };
-const askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층'),askAct=/^(marina|hyojeong-cafe|hyojeong-cafe-1f|hyojeongyeon)$/.test(code);
+const askTake=/^(marina|hyojeong-cafe|hyojeong-cafe-1f)$/.test(code),askAct=/^(marina|hyojeong-cafe|hyojeong-cafe-1f|hyojeongyeon)$/.test(code);
 const TH={main:'#182d54',acc:'#a8d5f0',find:['라떼','아메리카노','초코','청귤','딸기','케이크'],...THEME[code]};
 (()=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,k)=>'#'+h(a).map((v,i)=>Math.round(v*(1-k)+h(b)[i]*k).toString(16).padStart(2,'0')).join(''),W='#ffffff',K='#0b0f16',m=TH.main,a=TH.acc,ld=window.CSS&&CSS.supports('color','light-dark(#000,#fff)'),L=(x,y)=>ld?`light-dark(${x},${y})`:x,ink=mix(m,K,.62),ai=mix(m,K,.35);
 Object.entries({bg:L(W,mix(m,K,.86)),card:L(mix(m,W,.94),mix(m,K,.7)),ink:L(ink,mix(m,W,.94)),sub:L(mix(mix(m,'#5b6472',.7),K,.08),mix(m,W,.72)),line:L(mix(m,W,.87),mix(m,K,.55)),cof:m,deep:mix(m,K,.35),mid:mix(m,W,.16),milk:mix(m,W,.82),lime:a,limeink:ai,strong:L(m,a),onstrong:L(W,ai),tick:L(a,ai),pick:L(m,mix(m,W,.93)),onpick:L(W,m),out:L(mix(m,W,.85),mix(m,K,.93)),tint:L(mix(m,W,.9),mix(m,K,.5)),logo:`url("${new URL(TH.logo||'logo-'+code+'.png',location.href)}")`}).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v))})();
