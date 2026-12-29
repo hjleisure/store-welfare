@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 커피크루즈 카페 QR(?store=gapyeong-cruise&cafe=A~N)은 전용 화면으로 */(function(){var q=new URLSearchParams(location.search),c=q.get('cafe');if(q.get('store')==='gapyeong-cruise'&&/^[A-N]$/.test(c||''))location.replace('coffee.html?cafe='+c);})();</script>
+<script>/* 효정카페 1층은 사진이 있는 새 주문 화면(app.html)으로. 주소에 old=1 이 있으면 이 화면을 그대로 쓴다 (되돌리려면 이 줄만 지우면 됨) */(function(){var q=new URLSearchParams(location.search),s=q.get('store');if(!q.get('old')&&(s==='hyojeong-cafe-1f'||(s==='hyojeong-cafe'&&q.get('point')==='1층')))location.replace('app.html'+location.search);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
 <title>임직원 할인 주문 · 천원단지</title>

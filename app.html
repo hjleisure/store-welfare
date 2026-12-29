@@ -102,7 +102,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) 28p
 .sheet.new{animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40%)}}
 .sheet .sc{overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
-.hero{aspect-ratio:200/122;max-height:40vh;width:100%}
+.hero{aspect-ratio:4/3;max-height:40vh;width:100%}
 .hero .a{display:block;width:100%;height:100%}
 .hero .x{position:absolute;z-index:1;right:12px;top:12px;width:44px;height:44px;background:#fff;color:#14203a;box-shadow:0 1px 6px #14203a2e}
 .in{padding:20px var(--pad) 20px}
@@ -414,7 +414,7 @@ else if(d.show){shown=+d.show;go('done')}else if(d.again){const c=S.past[d.again
 function rm(i){const c=[...S.cart],[l]=S.cart.splice(i,1);draw(1);toast(M[l.id].n+' 지웠어요',()=>{S.cart=c;draw(1)})}
 $('#app').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;$('#res').innerHTML=res()}else if(t.dataset.f){S.info[t.dataset.f]=t.id==='name'?t.value.replace(/\s/g,''):t.value;$('#err').textContent='';t.classList.remove('bad');if(t.id==='name'){if(/\s/.test(t.value)&&!e.isComposing)t.value=S.info.name;clearTimeout(rosT);ros={k:'',s:''};rosShow();rosT=setTimeout(rosCheck,600)}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at()!=='menu')back()});
-const old='order.html'+location.search,fail=m=>{$('#wait').innerHTML=`<b>${esc(m)}</b><span>직원에게 말씀해 주세요.</span><a href="${esc(old)}">예전 주문 화면으로 주문하기</a>`};
+const old='order.html'+(location.search?location.search+'&':'?')+'old=1',fail=m=>{$('#wait').innerHTML=`<b>${esc(m)}</b><span>직원에게 말씀해 주세요.</span><a href="${esc(old)}">예전 주문 화면으로 주문하기</a>`};
 async function start(){if(!code)return fail('QR 주소에 매장 정보가 없어요');
 try{const [j,ph]=await Promise.all([api({작업:'매점',store:code,point}),fetch('photos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
 if((j.store.kind||'menu')!=='menu')return location.replace(old);if(!(j.menus||[]).length)return fail('아직 등록된 메뉴가 없어요');
