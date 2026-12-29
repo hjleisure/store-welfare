@@ -391,9 +391,10 @@ function send(){if(busy)return;const f=S.info,o=askAct&&f.rel!=='본인',say=(m,
 if(!f.org)return say('소속을 선택해 주세요.','[data-k=org]');if(f.name.trim().length<2)return say('명함에 적힌 이름을 입력해 주세요.','#name');
 if(ros.s==='no')return say('임직원 명단에 없는 이름이에요. 명함에 적힌 이름이 맞는지 확인해 주세요.','#name');if(ros.s==='wait')return say('임직원 명단을 확인하고 있어요. 잠시 뒤에 다시 눌러 주세요.');
 if(!f.rel)return say('명함 주인과의 관계를 선택해 주세요.','[data-k=rel]');if(o&&f.an.trim().length<2)return say('드시는 분 이름을 입력해 주세요.','#an');if(o&&!f.ao.trim())return say('드시는 분 소속을 입력해 주세요. 없으면 ‘없음’이라고 입력해 주세요.','#ao');if(!f.ok)return say('개인정보 동의에 체크해 주세요.','[data-c=ok]');
+const lines=S.cart.map(l=>{const m=M[l.id],k=optsOf(m,l.t);return{menu_id:m.v[l.t].id,qty:l.n,opts:l.o.map(x=>k.find(y=>y.k===x).id)}});   // 어느 메뉴의 옵션인지 포스 도우미가 알 수 있게 묶어 보낸다
 const sum={};S.cart.forEach(l=>{const m=M[l.id],add=id=>sum[id]=(sum[id]||0)+l.n,k=optsOf(m,l.t);add(m.v[l.t].id);l.o.forEach(x=>add(k.find(y=>y.k===x).id))});
 if(Object.values(sum).some(n=>n>99))return say('같은 메뉴나 옵션은 99개까지 주문할 수 있어요.');
-const body={작업:'제출',store:code,point,consent:true,org_name:f.org,staff_name:f.name.trim(),relation:f.rel,website:'',items:Object.entries(sum).map(([id,qty])=>({menu_id:+id,qty}))};if(o){body.actual_name=f.an.trim();body.actual_org=f.ao.trim()}if(askTake&&S.way==='포장')body.takeout=true;
+const body={작업:'제출',store:code,point,consent:true,org_name:f.org,staff_name:f.name.trim(),relation:f.rel,website:'',items:Object.entries(sum).map(([id,qty])=>({menu_id:+id,qty})),lines};if(o){body.actual_name=f.an.trim();body.actual_org=f.ao.trim()}if(askTake&&S.way==='포장')body.takeout=true;
 const b=$('[data-send]'),was=b.textContent,li=S.cart.map(l=>({n:nm(l),o:on(l),q:l.n})),cart=S.cart;busy=true;b.disabled=true;b.textContent='주문을 접수하고 있어요';$('#err').textContent='';$('#over .page').inert=true;
 api(body).then(j=>{const d=new Date(j.submitted_at||Date.now()),z=n=>String(n).padStart(2,'0');
 S.past.unshift({no:j.receipt_no,store:j.store_label||LABEL,at:`${d.getMonth()+1}월 ${d.getDate()}일 ${z(d.getHours())}:${z(d.getMinutes())}`,way:askTake?(j.takeout?'포장':'매장'):'',org:j.org_name||f.org,name:j.staff_name||f.name.trim(),rel:f.rel,an:o?f.an.trim():'',ao:o?f.ao.trim():'',li,cart,sum:j.total_amount??tot(cart)});S.cart=[];shown=0;f.ok=false;save();depth=0;location.replace('#done')})
