@@ -252,6 +252,7 @@ body.ordering .clist{max-height:24vh}
 .sheet details{margin-top:14px}.sheet summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--lake);padding:8px 0;min-height:40px}
 .sheet .row2 .btn{padding:16px 10px;white-space:nowrap}
 .sheet h2{font-family:var(--serif);font-size:20px;margin:0 0 4px}
+.shway{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.shway[hidden]{display:none}.shway button{min-height:48px;border:1.5px solid var(--mist);border-radius:8px;background:var(--paper);font-size:16px;font-weight:700;color:var(--slate);cursor:pointer}.shway button.on{border-color:var(--pine);background:var(--pine);color:#fff}
 .sheet .who{font-size:14px;color:var(--slate);margin-bottom:10px}
 .sheet .row2{display:flex;gap:10px;margin-top:14px}.sheet .row2 .btn{flex:1}
 .btn.line{background:#fff;color:var(--pine);border:1.5px solid var(--pine)}
@@ -367,6 +368,7 @@ body.ordering .clist{max-height:24vh}
 </div></div>
 <div class="sheet" id="sheet" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <h2 id="shTitle">주문 확인</h2><div class="who" id="shWho"></div>
+  <div class="shway" id="shWay" role="group" aria-label="드실 곳" hidden><button type="button" data-way="0">매장에서</button><button type="button" data-way="1">포장 (Take-out)</button></div>
   <table class="tbl"><thead><tr><th>메뉴</th><th>수량</th><th>금액</th></tr></thead><tbody id="shItems"></tbody></table>
   <div id="shConsent" style="margin-top:14px"></div>
   <div class="err" id="shErr"></div>
@@ -384,7 +386,7 @@ body.ordering .clist{max-height:24vh}
   var point=(new URLSearchParams(location.search).get('point')||'').slice(0,10);   // 층(POS) 구분 — 예: 효정카페 1층
   var store=null,menus=[],qty={},rate=0.5,cruise=false,goods=false,kiosk=false;
   if(code==='hyojeong-cafe'&&point==='1층')code='hyojeong-cafe-1f';   // 효정카페(1층)는 효정라운지카페와 다른 매장으로 나눔 — 예전 1층 QR 도 새 매장으로 연결
-  var askTake=code==='marina'||(code==='hyojeong-cafe'&&point==='3층');   // 테이크아웃 체크 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정카페 3층
+  var askTake=code==='marina'||code==='hyojeong-cafe'||code==='hyojeong-cafe-1f';   // 테이크아웃 (잔 수와 상관없이 주문에 한 번) — 마리나 카페, 효정라운지카페, 효정카페. 메뉴판의 음료 화면과 주문 확인 창 두 곳에서 고를 수 있다
   var takeout=false;
   var SHEETUX=true;   // 검색을 별도 화면(오버레이)으로 — F&B 전체(12-22, 마리나 선적용 후 확대)
   var NEWUX=true;   // 주문 모드·검색 상단·ICE/HOT 묶음 — 메뉴판형(F&B) 영업장 전체 적용(12-22, 마리나 선적용 후 확대)
@@ -531,7 +533,7 @@ body.ordering .clist{max-height:24vh}
         return '<button type="button" class="kbig'+cls+'" data-go="'+esc(k)+'">'+esc(k)+'<small>'+(cnt?cnt+'개 메뉴':'준비 중')+'</small></button>';}).join('')+
         (askTake&&n.c['병음료']?'<label class="kbig ktake'+(takeout?' on':'')+'"><span><input type="checkbox" id="takeout"'+(takeout?' checked':'')+'>Take-out</span><small>주문완료 후 말씀해 주세요.</small></label>':'')+'</div>';
       v.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
-      var tk=v.querySelector('#takeout');if(tk)tk.onchange=function(){takeout=tk.checked;tk.closest('.ktake').classList.toggle('on',takeout);};
+      var tk=v.querySelector('#takeout');if(tk)tk.onchange=function(){setTake(tk.checked);};
     }
     inList0=inList;
     if(ksrch&&!SHEETUX){   /* (오버레이 미적용 영업장) 검색 버튼을 눌렀을 때 메뉴 박스 안에 검색창 표시 */
@@ -633,11 +635,15 @@ body.ordering .clist{max-height:24vh}
       renderCart();};
     syncCartH();cartVis();
   }
+  function setTake(v){takeout=v;var tk=$('#takeout');if(tk){tk.checked=v;tk.closest('.ktake').classList.toggle('on',v);}
+    document.querySelectorAll('#shWay button').forEach(function(b){var on=(b.dataset.way==='1')===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+  document.querySelectorAll('#shWay button').forEach(function(b){b.onclick=function(){setTake(b.dataset.way==='1');};});
   function openSheet(fromPop){
     var m=who();if(m){err.textContent=m;err.scrollIntoView({block:'center'});return;}
     var pc=pendCnt();if(pc){toastK('담지 않은 메뉴 '+pc+'개가 있습니다. [담기]를 먼저 눌러 주세요');return;}
     var it=items();if(!it.length)return;var amt=it.reduce(function(a,b){return a+b.amount},0),credit=Math.round(amt*rate);
-    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')'+(actName()?' · 이용객 '+actName()+(actOrg()?' ('+actOrg()+')':''):'')+(takeout?' · 테이크아웃':'');
+    $('#shWho').textContent=orgVal()+' · '+$('#name').value.trim()+' ('+val('rel')+')'+(actName()?' · 이용객 '+actName()+(actOrg()?' ('+actOrg()+')':''):'');
+    $('#shWay').hidden=!askTake;setTake(takeout);
     $('#shItems').innerHTML=it.map(function(i){return '<tr><td class="l">'+esc(i.name)+'</td><td>'+i.qty+'</td><td>'+won(i.amount)+'</td></tr>';}).join('')+'<tr class="tot"><td class="l">합계</td><td>'+it.reduce(function(a,b){return a+b.qty},0)+'</td><td>'+won(amt)+'</td></tr>';
     $('#shErr').textContent='';
     if(!fromPop)push({k:kPath.slice(),sheet:true});
